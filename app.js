@@ -482,7 +482,9 @@ function startInterview() {
   $("boss-taunt").textContent = S.content.boss.taunt;
   document.querySelectorAll(".booster").forEach((b) => (b.disabled = false));
 
-  const first = Math.floor(Math.random() * S.bank.length);
+  // Always open with the self-introduction, then draw from the full bank.
+  const introIndex = S.job.questions.length + COMMON_QUESTIONS.indexOf("Tell me about yourself.");
+  const first = introIndex >= 0 ? introIndex : Math.floor(Math.random() * S.bank.length);
   setQuestion(first);
   renderMeters();
   playBtn.disabled = false;
