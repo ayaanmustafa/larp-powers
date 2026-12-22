@@ -1,33 +1,31 @@
-# LARP POWERS
+# INTERVIEW LARP
 
-**Larp a power. The game makes it real.**
+**Land the job. You don't have the skills.**
 
-Built at [LARPATHON 2026](https://larpathon1.devpost.com/) by Ayaan Mustafa.
+Built at LARPATHON 2026. Live: https://ayaanmustafa.github.io/larp-powers/
 
 ## The paradox
 
-The theme is *the more you LARP, the less you LARP*, so LARP is both your power source and your health bar:
+The theme is *the more you LARP, the less you LARP*. LARP is composure: it is both the fuel you spend to sound credible and the thing that runs out when you overplay your hand.
 
-- **LARP** is a meter from 0 to 100. Your attacks scale with it.
-- **PROVE IT** spends LARP as damage. The more you have, the harder you hit, and the less you have left.
-- **LARP HARD** refills the meter but raises boss suspicion.
-- **PIVOT** trims LARP, cools suspicion, and lines up a stronger next hit.
-- Beat the boss and your final rank depends on the LARP you have **left over**. Lower is more real.
+- Answer well and the interviewer's **trust** rises, but composure drains.
+- Answer smoothly-but-vaguely and, if it is not caught, you **earn composure back**. That is the loop: successful LARP funds more LARP.
+- Get caught and **doubt** rises. Three doubts and you are out.
+- **Boosters** cost composure: charismatic smile (+trust), improved posture (−doubt), firm handshake (next answer judged higher).
 
-To win you have to LARP enough to have something to prove, then prove it all away. Greed charges you up and also kills you.
+Win by filling the trust bar to 100 before five questions run out.
 
-## The AI
+## The build
 
-The AI Game Master runs **in your browser** with [transformers.js](https://huggingface.co/docs/transformers.js) on a small Qwen instruct model. You type a fake superpower, and the model writes your power card, its quirk, the boss, its taunt, and three escalating round challenges. A deterministic rules engine owns all HP, LARP, suspicion and damage numbers, so the model can only flavor the game, never break it.
-
-If the model is slow or the JSON is malformed, a built-in backup Game Master takes over with hand-written content. The game always works.
+- 5 roles: Software Engineer, ML Engineer, Product Manager, Data Analyst, Cybersecurity Analyst.
+- Resume builder on a 50 point budget. Every item you add enters your question pool.
+- Question bank = role questions + per-resume-item questions. The AI interviewer picks the next question from context.
+- The AI interviewer is a small ONNX model running in your browser via transformers.js (LFM2.5-230M first, Qwen3-0.6B and Qwen2.5-0.5B fallbacks). It decides trust points 0-30 per answer.
+- A deterministic engine owns trust, doubt, composure, budget and endings, so the model can flavor but never break the game.
 
 ## Stack
 
-- Vanilla HTML/CSS/JS, no build step, no backend, no API keys
-- transformers.js + ONNX Qwen model, WebGPU when available, WASM fallback
-- Pixel-art characters drawn as inline SVG, CSS step animations
-- Deployed with GitHub Pages
+Vanilla HTML/CSS/JS · transformers.js · inline SVG pixel art · GitHub Pages. No backend, no API keys.
 
 ## Run locally
 
@@ -35,8 +33,4 @@ If the model is slow or the JSON is malformed, a built-in backup Game Master tak
 python -m http.server 5500
 ```
 
-Open `http://localhost:5500`. The first model run downloads a few hundred MB into the browser cache.
-
-## Controls
-
-Enter a fake superpower, hit **Forge it**, then pick one action per round for three rounds.
+Open `http://localhost:5500/larp-powers/`.

@@ -1,38 +1,35 @@
 # 90-second demo script
 
-Record at 1280x720 or your laptop resolution. Keep the cursor moving, no dead air.
+Record at 1280x720. Preload the model once before recording so there is no download on camera.
 
 **0:00-0:08 hook**
-> "This is LARP POWERS. The theme is 'the more you LARP, the less you LARP'. So here LARP is literally your power and your health bar."
+> "This is INTERVIEW LARP. The theme is 'the more you LARP, the less you LARP', so here LARP is literally the fuel you spend to get hired."
 
-**0:08-0:20 forge**
-- Type a fake superpower: `I can talk to shadows`
-- Click **Forge it**
-- Let the power card, quirk and boss appear on screen.
-> "I type a fake superpower, and the AI Game Master turns it into a playable ability, a boss, and three rounds."
+**0:08-0:20 setup**
+- Pick **Software Engineer**
+- Add 2-3 resume items (CS degree, bootcamp, open-source commits), point at the budget going down.
+> "I build a resume on a 50 point budget. Everything I add is something I now have to defend in the room."
 
-**0:20-0:35 round 1**
-- Click **LARP HARD**
-- Point at the LARP meter rising and the suspicion pip lighting up.
-> "LARP HARD charges me up. More power. More suspicion. The story gets better, the code does not."
+**0:20-0:35 start**
+- Click **Start interview**. Read the first question. Type a somewhat concrete answer.
+> "The bank is role questions plus questions generated from my own resume. The AI picks the next one based on what I say."
 
-**0:35-0:50 round 2**
-- Click **PROVE IT**
-- Let the hero lunge, boss flash, damage number float.
-> "PROVE IT spends LARP as damage. That is the paradox: the more I LARPed, the harder this hits, and the less I have left."
+**0:35-0:50 answer + bubble**
+- Submit. Let the interviewer react. Point at the thought bubble and trust bar.
+> "The AI interviewer decides how many trust points the answer is worth and reacts in character."
 
-**0:50-1:10 round 3**
-- Click **PROVE IT** again for the kill.
-- Show the ending rank.
-> "Kill the boss and the rank is judged on leftover LARP. 'Actually Built' means I larpered it all away. Staying at 'Peak LARP' means I won while staying completely fake."
+**0:50-1:10 LARP play**
+- Use **Charismatic smile** booster, point at LARP going down.
+- Next answer: give a smooth vague answer, show LARP going up, then say:
+> "Getting away with a vague answer earns LARP back. That's the paradox: the more I LARP, the more I can keep LARPing, until someone catches me."
 
 **1:10-1:22 close**
-- Show the paradox line and the URL.
-> "Charge it up, prove it away. LARP POWERS, live on GitHub Pages."
+- Show trust bar or final screen.
+> "Fill the trust bar and you get the offer. Get caught three times and you get the polite email. INTERVIEW LARP, live on GitHub Pages."
 
 ## Checklist
-- [ ] Model already loaded once before recording (no 300 MB download on camera)
+- [ ] Model already loaded once before recording
 - [ ] Browser zoom 100%, clean tab, no notifications
-- [ ] One full practice run first
-- [ ] Upload to YouTube/Loom/Vimeo as a link, 60-90 seconds
-- [ ] Paste the link into Devpost before 6 PM IST
+- [ ] One practice run
+- [ ] Video 60-90 seconds, uploaded to YouTube/Loom/Vimeo
+- [ ] Devpost submission before 6 PM IST with repo + live link + video
