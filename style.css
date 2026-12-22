@@ -837,8 +837,8 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 }
 
 /* flank the interview screen: meters left, powerups right */
-@media (min-width: 980px) {
-  .game { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+@media (min-width: 860px) {
+  .game { grid-template-columns: 210px minmax(0, 1fr) 210px; }
   .office { grid-column: 2; grid-row: 1; }
   .meters { grid-column: 1; grid-row: 1; align-self: start; }
   .boosters { grid-column: 3; grid-row: 1; grid-template-columns: 1fr; align-self: start; }
