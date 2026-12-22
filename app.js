@@ -105,6 +105,29 @@ const RESUME_ITEMS = [
   { id: "expert", label: "\"Expert\" in 7 languages", cost: 8, trust: 0, larp: 14 },
 ];
 
+const COMMON_QUESTIONS = [
+  "Tell me about yourself.",
+  "Why this role?",
+  "What's your biggest weakness?",
+  "Tell me about a failure.",
+  "Where do you see yourself in five years?",
+  "Why should we hire you?",
+  "Tell me about a conflict you resolved.",
+  "What are you working on right now?",
+  "What's a skill you're missing?",
+  "How do you learn something new?",
+  "Tell me about a time you were wrong.",
+  "What would your last teammate say about you?",
+  "How do you handle deadlines?",
+  "What does good code mean to you?",
+  "Tell me something not on your resume.",
+  "What questions do you have for me?",
+  "Describe a project you abandoned.",
+  "How do you decide what to work on?",
+  "What's a tool you overuse?",
+  "Convince me in one sentence.",
+];
+
 function itemQuestions(item) {
   return [
     `Your resume says "${item.label}". Walk me through it.`,
@@ -330,7 +353,7 @@ function startInterview() {
   S.boosters = { smile: true, posture: true, handshake: true };
   S.handshake = false;
   S.content = { boss: { name: "The Interviewer", taunt: "\"So. Tell me about yourself.\"" } };
-  S.bank = [...S.job.questions, ...S.items.flatMap(itemQuestions)];
+  S.bank = [...S.job.questions, ...COMMON_QUESTIONS, ...S.items.flatMap(itemQuestions)];
 
   $("boss-taunt").textContent = S.content.boss.taunt;
   $("boss-sprite-name").textContent = S.job.title.toUpperCase().slice(0, 16);
