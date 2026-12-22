@@ -588,21 +588,54 @@ const SFX = {
   win: [523, 0.3, "square"],
 };
 
+function tone(freq, dur, type = "square", vol = 0.05) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + dur);
+}
+
 function sfx(kind) {
   if (muted) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     const [freq, dur, type] = SFX[kind] || SFX.click;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
+    tone(freq, dur, type, 0.05);
   } catch {}
+}
+
+let musicTimer = null;
+
+function startMusic() {
+  if (musicTimer || muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume?.();
+  } catch {
+    return;
+  }
+  const BASS = [110, 110, 146.83, 110, 130.81, 130.81, 98, 110];
+  const LEAD = [440, 523.25, 659.25, 523.25, 587.33, 493.88, 440, 392];
+  let step = 0;
+  musicTimer = setInterval(() => {
+    if (muted) return;
+    if (step % 4 === 0) tone(BASS[Math.floor(step / 4) % 8], 0.34, "triangle", 0.016);
+    tone(LEAD[step % 8], 0.1, "square", 0.005);
+    step += 1;
+  }, 280);
+}
+
+function stopMusic() {
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
 }
 
 /* ---------- setup screens ---------- */
@@ -635,7 +668,12 @@ function renderItems() {
   const btn = (it) => `<button class="item" data-item="${it.id}">
       <span class="item-label">${esc(it.label)}</span>
       <span class="item-cost">${it.cost === 0 ? "free" : `${it.cost} pts`}</span>
-      <span class="item-stats">T+${it.trust} · L+${it.larp} · C${it.cards} · <b class="heat">H${it.heat}</b></span>
+      <span class="item-stats">
+        <span class="st t">T+${it.trust}</span>
+        <span class="st l">L+${it.larp}</span>
+        <span class="st c">C${it.cards}</span>
+        <span class="st h">H${it.heat}</span>
+      </span>
     </button>`;
   const jobExtra = JOB_ITEMS[S.job.id] || [];
   $("items").innerHTML =
@@ -815,8 +853,10 @@ function factCheck(text) {
   const realName = S.persona.name.toLowerCase();
   const [realFirst, realLast] = realName.split(/\s+/);
   const nameMatch = t.match(/(?:my name is|i am|i'm)\s+([a-z]+)(?:\s+([a-z]+))?/);
-  const notAName = new Set(["a", "an", "the", "not", "very", "so", "just", "also", "still", "here", "there", "now", "then", "quick", "fast", "good", "bad", "hard", "always", "never", "confident", "passionate", "excited"]);
-  if (nameMatch && nameMatch[1].length > 1 && !notAName.has(nameMatch[1])) {
+  const notAName = new Set(["a", "an", "the", "not", "very", "so", "just", "also", "still", "here", "there", "now", "then", "quick", "fast", "good", "bad", "hard", "always", "never", "confident", "passionate", "excited", "super", "really", "quite", "extremely", "pretty", "totally", "ready", "happy", "sure"]);
+  const explicitName = /my name is/i.test(t);
+  const looksLikeName = NAMES.some((n) => n.toLowerCase().split(/\s+/)[0] === nameMatch?.[1]);
+  if (nameMatch && nameMatch[1].length > 1 && !notAName.has(nameMatch[1]) && (explicitName || looksLikeName)) {
     const saidFirst = nameMatch[1];
     const saidLast = nameMatch[2] || "";
     if (saidFirst !== realFirst || (saidLast && saidLast !== realLast)) {
@@ -1207,7 +1247,8 @@ document.querySelectorAll(".booster").forEach((b) => b.addEventListener("click",
 $("mute").addEventListener("click", () => {
   muted = !muted;
   $("mute").textContent = muted ? "♪ OFF" : "♪ ON";
-  if (!muted) sfx("click");
+  if (muted) stopMusic();
+  else startMusic();
 });
 
 $("again").addEventListener("click", () => {
@@ -1219,4 +1260,5 @@ $("intro-start").addEventListener("click", () => {
   const el = $("intro");
   el.classList.add("hide");
   setTimeout(() => el.remove(), 360);
+  startMusic();
 });

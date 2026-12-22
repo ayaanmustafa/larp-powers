@@ -1054,6 +1054,73 @@ main { max-width: 1080px; }
   #enter-room { min-width: 0; width: 100%; }
 }
 
+/* ---------- builder redesign ---------- */
+
+.builder { display: grid; gap: 16px; }
+.builder-top { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.builder-title { flex: 1; min-width: 200px; }
+.builder-title .power-name { font-size: clamp(22px, 4vw, 34px); }
+.budget-box { text-align: right; margin-left: auto; }
+.budget-box .score { font-family: "Press Start 2P", var(--mono); font-size: 34px; color: var(--accent); line-height: 1.2; }
+.budget-track { height: 10px; }
+
+.builder-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.catalog { min-width: 0; }
+
+.resume-side {
+  position: sticky;
+  top: 14px;
+  border: 2px solid #35353d;
+  background: var(--panel);
+  padding: 16px;
+  box-shadow: 5px 5px 0 #000;
+  display: grid;
+  gap: 12px;
+}
+.resume-side .resume-list { margin: 0; font-size: 13px; }
+.resume-side #start-interview { width: 100%; padding: 14px; font-size: 9px; }
+
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  padding: 13px 14px 11px;
+  min-height: 84px;
+  align-content: start;
+  background: linear-gradient(180deg, #151517, #101012);
+}
+.item-label { font-family: "VT323", var(--mono); font-size: 19px; line-height: 1.1; color: var(--text); }
+.item-cost {
+  font-family: "Press Start 2P", var(--mono);
+  font-size: 7px;
+  color: var(--accent);
+  border: 1px solid rgba(255, 176, 32, .35);
+  padding: 4px 5px;
+  align-self: start;
+  white-space: nowrap;
+}
+.item-stats { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.st { font-family: var(--mono); font-size: 9px; padding: 3px 5px; border: 1px solid #2a2a30; color: var(--dim); }
+.st.t { color: #9db8ff; border-color: rgba(122, 162, 255, .3); }
+.st.l { color: var(--accent); border-color: rgba(255, 176, 32, .3); }
+.st.c { color: var(--good); border-color: rgba(126, 231, 135, .3); }
+.st.h { color: var(--bad); border-color: rgba(255, 107, 94, .3); }
+
+.item.selected { border-color: var(--accent); background: linear-gradient(180deg, rgba(255, 176, 32, .12), #101012); }
+.item.selected::after { content: "✓"; position: absolute; right: 9px; bottom: 8px; color: var(--accent); font-family: var(--mono); font-size: 12px; }
+.item.selected .item-label::after { content: ""; }
+
+.job-card { min-height: 124px; }
+.job-title { font-size: 11px; }
+.job-blurb { font-size: 19px; }
+
+@media (max-width: 860px) {
+  .builder-grid { grid-template-columns: 1fr; }
+  .resume-side { position: static; }
+}
+
 /* meters left, powerups right */
 
 /* flank the interview screen: meters left, powerups right */

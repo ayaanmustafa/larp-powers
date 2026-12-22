@@ -34,26 +34,30 @@
     </section>
 
     <section id="builder" class="builder hidden">
-      <button id="back" class="btn ghost">← roles</button>
-      <div class="builder-head">
-        <div>
+      <div class="builder-top">
+        <button id="back" class="btn ghost">← roles</button>
+        <div class="builder-title">
           <div class="kicker">applying for</div>
           <div id="job-title" class="power-name">Software Engineer</div>
         </div>
         <div class="budget-box">
           <div id="budget-val" class="score">50</div>
           <div class="kicker">points left</div>
-          <div id="difficulty" class="difficulty">pick items to see how hard it will be to larp</div>
         </div>
       </div>
-      <div class="track"><div id="budget-fill" class="fill larp"></div></div>
-      <p class="hint">Everything you add is something you now have to defend in the room.</p>
-      <div id="items" class="item-grid"></div>
-      <div class="built">
-        <div class="kicker">your resume</div>
-        <ul id="resume-list" class="resume-list"></ul>
+      <div class="track budget-track"><div id="budget-fill" class="fill larp"></div></div>
+      <div class="builder-grid">
+        <div class="catalog">
+          <p class="hint">Everything you add is something you now have to defend in the room.</p>
+          <div id="items" class="item-grid"></div>
+        </div>
+        <aside class="resume-side">
+          <div class="kicker">your resume</div>
+          <ul id="resume-list" class="resume-list"></ul>
+          <div id="difficulty" class="difficulty">pick items to see how hard it will be to larp</div>
+          <button id="start-interview" class="btn" disabled>Start interview</button>
+        </aside>
       </div>
-      <button id="start-interview" class="btn" disabled>Start interview</button>
     </section>
 
     <section id="preview" class="resume-wrap hidden">
