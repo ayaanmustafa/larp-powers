@@ -252,6 +252,16 @@ const COMMON_QUESTIONS = [
   "How do you handle ambiguity?",
   "What's a trend you're skeptical of?",
   "Why now?",
+  "Explain a tradeoff you made between speed and correctness.",
+  "What's a system you'd design differently now?",
+  "Explain a time complexity you actually hit in production.",
+  "What's a bug that took you days, and what was it?",
+  "How would you test a payments endpoint?",
+  "What's your default stack for a small web app, and why?",
+  "Explain a database index to a PM.",
+  "You get 10k requests per second. What breaks first?",
+  "What's a metric that looks good but hides a bug?",
+  "How do you make a slow query fast?",
 ];
 
 const JOB_ITEMS = {
@@ -402,6 +412,10 @@ const PAIR_TEMPLATES = [
   (a, b) => `What did ${a} cost you that ${b} benefited from?`,
   (a, b) => `Which of ${a} or ${b} would I doubt first, and what's your defense?`,
   (a, b) => `Give me one number that connects ${a} and ${b}.`,
+  (a, b) => `Pick a technical decision from ${a} you'd redo using ${b}.`,
+  (a, b) => `What's a tool or concept that shows up in both ${a} and ${b}?`,
+  (a, b) => `One hour to demo ${a} and ${b} together. What do you build?`,
+  (a, b) => `Which of ${a} or ${b} breaks first under load, and why?`,
 ];
 
 function pairQuestions() {
@@ -784,7 +798,7 @@ async function judgeAnswer(text) {
     let bucket = m ? Number(m[1]) : 1;
     const specific = /\d|%|\b(api|latency|dataset|benchmark|deploy|test|sql|python|rust|eval|p95|p99)\b/i.test(text);
     if (bucket === 1 && specific) bucket = 2;
-    return { points: [0, 8, 15, 22][bucket], line: "", pick: undefined };
+    return { points: [0, 8, 18, 26][bucket], line: "", pick: undefined };
   } catch (e) {
     console.warn("judge failed", e);
     const specific = /\d|%|\b(api|latency|dataset|benchmark|deploy|test|sql|python|rust|eval)\b/i.test(text);
@@ -872,49 +886,50 @@ async function answer() {
   if (caught) {
     S.doubt = Math.min(3, S.doubt + 1);
     S.trust = Math.max(0, S.trust - 4);
-    S.larp = Math.max(0, S.larp - 10);
+    S.larp = Math.max(0, S.larp - 8);
     retrigger($("boss-sprite"), "laugh", 500);
     spawnFloat("caught", "dmg", "64%");
     sfx("fail");
     thought("bad");
     log(`<span class="r">FACT CHECK</span> <span class="dmg">${issues.map(esc).join(" ")}</span>`);
-    verdict = `Fact check failed · −4 trust · −10 LARP · +1 heat`;
+    verdict = `Fact check failed · −4 trust · −8 LARP · +1 heat`;
   } else if (points >= 15) {
     S.trust += points + bonus;
-    S.larp = Math.max(0, S.larp - 10);
+    S.larp = Math.max(0, S.larp - 4);
     S.doubt = Math.max(0, S.doubt - 1);
     retrigger($("hero-sprite"), "attack", 400);
     retrigger($("boss-sprite"), "hit", 450);
     spawnFloat(`+${points + bonus} trust`, "good", "64%");
     sfx("hit");
     thought("convinced");
-    verdict = `Concrete · +${points + bonus} trust · −10 LARP · −1 heat`;
+    verdict = `Concrete · +${points + bonus} trust · −4 LARP · −1 heat`;
   } else if (points >= 8) {
     S.trust += points + bonus;
-    S.larp = Math.max(0, S.larp - 6);
+    S.larp = Math.max(0, S.larp - 3);
     retrigger($("hero-sprite"), "pivot", 450);
     spawnFloat(`+${points + bonus} trust`, "good", "64%");
     sfx("gain");
     thought("neutral");
-    verdict = `Solid · +${points + bonus} trust · −6 LARP`;
+    verdict = `Solid · +${points + bonus} trust · −3 LARP`;
   } else if (points >= 1) {
     // undetected larp: the story holds, so you gain LARP, at the cost of heat
-    S.larp = Math.min(100, S.larp + 14);
+    S.larp = Math.min(100, S.larp + 10);
     S.trust += Math.max(2, points);
     S.doubt = Math.min(3, S.doubt + 1);
     retrigger($("hero-sprite"), "charge", 500);
-    spawnFloat("+14 LARP", "", "16%");
+    spawnFloat("+10 LARP", "", "16%");
     sfx("charge");
     thought("neutral");
-    verdict = `Smooth but vague · +14 LARP · +1 heat`;
+    verdict = `Smooth but vague · +10 LARP · +1 heat`;
   } else {
     S.doubt = Math.min(3, S.doubt + 1);
     S.trust = Math.max(0, S.trust - 4);
+    S.larp = Math.max(0, S.larp - 8);
     retrigger($("boss-sprite"), "laugh", 500);
     spawnFloat("caught", "dmg", "64%");
     sfx("fail");
     thought("bad");
-    verdict = `Caught bluffing · −4 trust · +1 heat`;
+    verdict = `Caught bluffing · −4 trust · −8 LARP · +1 heat`;
   }
 
   if (judge.line && judge.line.length > 4) log(`<span class="r">INTERVIEWER</span> ${esc(judge.line)}`);
