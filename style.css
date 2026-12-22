@@ -227,7 +227,7 @@ h1 {
 
 .foot { border-top: 1px solid var(--line); padding: 18px clamp(18px, 5vw, 56px); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: #55555a; }
 
-.hidden { display: none; }
+.hidden { display: none !important; }
 
 @media (max-width: 640px) {
   .row { flex-direction: column; }
@@ -815,6 +815,7 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 /* builder polish */
 .builder-head { margin-top: 10px; }
 .budget-box .score { font-size: 42px; }
+.difficulty { font-family: "VT323", var(--mono); font-size: 15px; color: var(--dim); margin-top: 4px; max-width: 210px; }
 .item { padding: 13px 14px; font-size: 12px; }
 .item.selected { box-shadow: 3px 3px 0 #000, inset 0 0 0 1px var(--accent); }
 .item.selected .item-label::after { content: " ✓"; color: var(--accent); }

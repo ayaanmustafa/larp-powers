@@ -434,10 +434,19 @@ function spent() {
   return S.items.reduce((a, i) => a + i.cost, 0);
 }
 
+function startingLarp() {
+  const raw = 30 + S.items.reduce((a, i) => a + i.trust + i.larp, 0);
+  return Math.max(25, Math.min(100, raw));
+}
+
 function renderBuilder() {
   const left = BUDGET - spent();
   $("budget-val").textContent = String(left);
   $("budget-fill").style.width = `${(left / BUDGET) * 100}%`;
+  const est = startingLarp();
+  $("difficulty").textContent = S.items.length
+    ? `starting composure ≈ ${est} · ${est >= 70 ? "easy to larp" : est >= 50 ? "medium" : "hard to larp"}`
+    : "pick items to see how hard it will be to larp";
   document.querySelectorAll(".item").forEach((b) => {
     const it = allItems().find((i) => i.id === b.dataset.item);
     const on = S.items.includes(it);
@@ -458,9 +467,8 @@ function startInterview() {
   gameEl.classList.remove("hidden");
   logEl.innerHTML = "";
   const trustBonus = S.items.reduce((a, i) => a + i.trust, 0);
-  const larpBonus = S.items.reduce((a, i) => a + i.larp, 0);
   S.trust = Math.max(0, Math.min(30, trustBonus));
-  S.larp = Math.max(30, Math.min(100, 40 + larpBonus));
+  S.larp = startingLarp();
   S.doubt = 0;
   S.answered = 0;
   S.asked = [];
