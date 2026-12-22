@@ -585,6 +585,7 @@ async function answer() {
 
   const judge = await judgeAnswer(text);
   let points = judge.points;
+  if (text.split(/\s+/).filter(Boolean).length < 5) points = Math.min(points, 3);
   if (S.handshake) {
     points = Math.min(30, points + 6);
     S.handshake = false;
@@ -646,9 +647,11 @@ async function answer() {
 
 function nextQuestion() {
   if (S.pendingNext === undefined || S.pendingNext === null || S.over) return;
-  const idx = S.pendingNext;
+  let idx = S.pendingNext;
+  if (S.asked.includes(idx)) idx = S.bank.map((_, i) => i).find((i) => !S.asked.includes(i));
   S.pendingNext = null;
   nextBtn.classList.add("hidden");
+  if (idx === undefined) return finish("rejected");
   setQuestion(idx);
   S.busy = false;
   inputEl.disabled = false;
