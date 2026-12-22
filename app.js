@@ -769,6 +769,7 @@ async function preloadModel() {
   btn.textContent = "Interviewer is arriving…";
   try {
     await loadModel();
+    hideStatus();
     btn.disabled = false;
     startCountdown(10);
   } catch (e) {
