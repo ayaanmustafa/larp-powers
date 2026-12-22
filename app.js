@@ -660,7 +660,7 @@ function useBooster(kind) {
   if (S.over || S.busy || !S.boosters[kind]) return;
   const cost = { smile: 10, posture: 12, handshake: 15 }[kind];
   if (S.larp < cost) {
-    thought("bad", "Not enough LARP left to look confident.");
+    log(`<span class="r">BOOSTER</span> Not enough LARP left to look confident.`);
     return;
   }
   S.boosters[kind] = false;
@@ -671,17 +671,17 @@ function useBooster(kind) {
     S.trust += 8;
     retrigger($("hero-sprite"), "charge", 500);
     spawnFloat("+8 trust", "good", "16%");
-    thought("convinced", "Interviewer smiles back. Against their will.");
+    log(`<span class="r">BOOSTER</span> Interviewer smiles back. Against their will. <span class="good">+8 trust</span>`);
   } else if (kind === "posture") {
     S.doubt = Math.max(0, S.doubt - 1);
     retrigger($("hero-sprite"), "pivot", 450);
     spawnFloat("−1 doubt", "good", "16%");
-    thought("neutral", "Your posture straightens. The room shifts.");
+    log(`<span class="r">BOOSTER</span> Your posture straightens. The room shifts. <span class="good">−1 doubt</span>`);
   } else {
     S.handshake = true;
     retrigger($("hero-sprite"), "attack", 350);
     spawnFloat("firm", "", "16%");
-    thought("neutral", "Firm handshake. Points for presence.");
+    log(`<span class="r">BOOSTER</span> Firm handshake. Points for presence. Next answer judged higher.`);
   }
   renderMeters();
 }
