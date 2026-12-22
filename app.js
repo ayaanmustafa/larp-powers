@@ -129,6 +129,42 @@ const COMMON_QUESTIONS = [
   "Convince me in one sentence.",
 ];
 
+const JOB_ITEMS = {
+  swe: [
+    { id: "swe_pr", label: "Merged PR to a big repo", cost: 12, trust: 8, larp: 5 },
+    { id: "swe_oncall", label: "On-call rotation", cost: 10, trust: 7, larp: 4 },
+    { id: "swe_side", label: "Side project with users", cost: 8, trust: 6, larp: 6 },
+  ],
+  ml: [
+    { id: "ml_kaggle", label: "Kaggle medal", cost: 12, trust: 8, larp: 7 },
+    { id: "ml_paper", label: "Workshop paper", cost: 14, trust: 9, larp: 6 },
+    { id: "ml_deploy", label: "Deployed a model", cost: 8, trust: 6, larp: 5 },
+  ],
+  pm: [
+    { id: "pm_launch", label: "Shipped a 0→1 feature", cost: 12, trust: 8, larp: 6 },
+    { id: "pm_users", label: "Talked to 100 users", cost: 8, trust: 6, larp: 4 },
+    { id: "pm_metric", label: "Moved a north-star metric", cost: 10, trust: 7, larp: 5 },
+  ],
+  da: [
+    { id: "da_sql", label: "Production SQL pipeline", cost: 10, trust: 7, larp: 4 },
+    { id: "da_dash", label: "Dashboard people use", cost: 8, trust: 6, larp: 5 },
+    { id: "da_ab", label: "Ran an A/B test", cost: 12, trust: 8, larp: 5 },
+  ],
+  sec: [
+    { id: "sec_ctf", label: "CTF placement", cost: 12, trust: 8, larp: 6 },
+    { id: "sec_bug", label: "Bug bounty report", cost: 14, trust: 9, larp: 6 },
+    { id: "sec_audit", label: "Security audit", cost: 10, trust: 7, larp: 4 },
+  ],
+};
+
+function jobItems() {
+  return [...RESUME_ITEMS, ...(JOB_ITEMS[S.job?.id] || [])];
+}
+
+function allItems() {
+  return [...RESUME_ITEMS, ...Object.values(JOB_ITEMS).flat()];
+}
+
 function itemQuestions(item, detail = "") {
   const d = detail ? ` at ${detail}` : "";
   return [
@@ -153,6 +189,21 @@ const DETAILS = {
   expert: ["but only in Python", "by your own definition"],
   gap: ["one year", "two years"],
   unrelated: ["Mechanical Engineering", "Economics"],
+  swe_pr: ["in the Django repo", "in a Rust compiler", "in Vitest"],
+  swe_oncall: ["at a seed-stage startup", "for a payments service"],
+  swe_side: ["a Chrome extension", "a Discord bot", "a CLI with 200 users"],
+  ml_kaggle: ["in a tabular comp", "silver in CV", "bronze in NLP"],
+  ml_paper: ["on efficient attention", "on dataset pruning"],
+  ml_deploy: ["a fraud model", "a ranking model", "an OCR service"],
+  pm_launch: ["for a B2B SaaS", "for a consumer app"],
+  pm_users: ["in a dorm", "at a hackathon", "over 40 calls"],
+  pm_metric: ["retention", "activation", "support load"],
+  da_sql: ["on a Snowflake warehouse", "on Postgres"],
+  da_dash: ["in Metabase", "in Looker"],
+  da_ab: ["on pricing", "on onboarding"],
+  sec_ctf: ["at a college CTF", "in a national qualifier"],
+  sec_bug: ["accepted upstream", "paid by a vendor"],
+  sec_audit: ["for a student club", "for a small SaaS"],
 };
 
 function makeDetail(item) {
@@ -323,19 +374,23 @@ function openBuilder(job) {
 }
 
 function renderItems() {
-  $("items").innerHTML = RESUME_ITEMS.map(
-    (it) => `<button class="item" data-item="${it.id}">
+  const btn = (it) => `<button class="item" data-item="${it.id}">
       <span class="item-label">${esc(it.label)}</span>
       <span class="item-cost">${it.cost === 0 ? "free" : `${it.cost} pts`}</span>
-    </button>`
-  ).join("");
+    </button>`;
+  const jobExtra = JOB_ITEMS[S.job.id] || [];
+  $("items").innerHTML =
+    `<div class="item-group-label">universal</div>` +
+    RESUME_ITEMS.map(btn).join("") +
+    `<div class="item-group-label">${esc(S.job.title)} specific</div>` +
+    jobExtra.map(btn).join("");
   document.querySelectorAll(".item").forEach((b) =>
     b.addEventListener("click", () => toggleItem(b.dataset.item))
   );
 }
 
 function toggleItem(id) {
-  const item = RESUME_ITEMS.find((i) => i.id === id);
+  const item = allItems().find((i) => i.id === id);
   const has = S.items.includes(item);
   if (has) S.items = S.items.filter((i) => i !== item);
   else if (spent() + item.cost <= BUDGET) S.items.push(item);
@@ -351,7 +406,7 @@ function renderBuilder() {
   $("budget-val").textContent = String(left);
   $("budget-fill").style.width = `${(left / BUDGET) * 100}%`;
   document.querySelectorAll(".item").forEach((b) => {
-    const it = RESUME_ITEMS.find((i) => i.id === b.dataset.item);
+    const it = allItems().find((i) => i.id === b.dataset.item);
     const on = S.items.includes(it);
     const afford = spent() + it.cost <= BUDGET || on;
     b.classList.toggle("selected", on);

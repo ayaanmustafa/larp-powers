@@ -477,6 +477,7 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 .item.selected .item-label::before { content: "▸ "; color: var(--accent); }
 .item.unaffordable { opacity: .35; }
 .item-cost { color: var(--dim); white-space: nowrap; }
+.item-group-label { grid-column: 1 / -1; font-family: "Press Start 2P", var(--mono); font-size: 8px; color: var(--dim); letter-spacing: .08em; margin-top: 6px; text-transform: uppercase; }
 .resume-list { list-style: none; margin: 8px 0 0; padding: 0; font-family: var(--mono); font-size: 12px; display: grid; gap: 5px; }
 .built { border: 2px solid #35353d; background: var(--panel); padding: 14px; box-shadow: 4px 4px 0 #000; }
 .fill.trust { width: 0%; background: linear-gradient(90deg, #2f6b3a, var(--good)); }
