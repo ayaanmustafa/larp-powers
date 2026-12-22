@@ -487,7 +487,6 @@ function startInterview() {
 function setQuestion(index) {
   S.current = index;
   S.asked.push(index);
-  $("round-num").textContent = String(S.answered + 1);
   $("round-val").textContent = `${S.answered + 1} / ${MAX_Q}`;
   nextBtn.classList.add("hidden");
   say("THE INTERVIEWER", S.bank[index]);
