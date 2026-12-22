@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>wllama benchmark</title>
+  <style>
+    body { background: #0b0b0c; color: #ecece7; font-family: ui-monospace, monospace; padding: 24px; }
+    button { background: #ffb020; border: 0; padding: 12px 16px; font-family: inherit; font-weight: 700; cursor: pointer; margin-right: 8px; }
+    button:disabled { opacity: .4; cursor: wait; }
+    pre { background: #111113; border: 1px solid #26262b; padding: 14px; white-space: pre-wrap; min-height: 200px; }
+  </style>
+</head>
+<body>
+  <h1>wllama benchmark</h1>
+  <p>LFM2.5-230M Q4_K_M · llama.cpp WASM</p>
+  <button id="load">Load model</button>
+  <button id="run" disabled>Run prompt</button>
+  <pre id="out">idle</pre>
+
+  <script type="module">
+    import { Wllama } from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js";
+    import WasmFromCDN from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm-from-cdn.js";
+
+    const MODEL = "https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf";
+    const out = document.getElementById("out");
+    const loadBtn = document.getElementById("load");
+    const runBtn = document.getElementById("run");
+    let w = null;
+    const log = (...a) => { out.textContent += "\n" + a.join(" "); console.log(...a); };
+
+    loadBtn.onclick = async () => {
+      loadBtn.disabled = true;
+      out.textContent = "loading…";
+      const t0 = performance.now();
+      try {
+        w = new Wllama({ default: WasmFromCDN.default });
+        await w.loadModelFromUrl(MODEL, { n_ctx: 2048, n_gpu_layers: 0 });
+        log(`LOAD OK · ${Math.round(performance.now() - t0)} ms`);
+        runBtn.disabled = false;
+      } catch (e) {
+        log("LOAD FAIL", String(e));
+      } finally {
+        loadBtn.disabled = false;
+      }
+    };
+
+    runBtn.onclick = async () => {
+      runBtn.disabled = true;
+      const prompt = "Count from 1 to 30, comma separated, then stop.";
+      const t0 = performance.now();
+      try {
+        let tokens = 0;
+        const t1 = performance.now();
+        const res = await w.createCompletion({ prompt, max_tokens: 80, temperature: 0, onNewToken: () => { tokens += 1; } });
+        const ms = performance.now() - t1;
+        const text = res?.choices?.[0]?.text ?? res?.text ?? JSON.stringify(res).slice(0, 300);
+        log(`GEN · ${Math.round(ms)} ms · ${tokens} tokens · ${(tokens / (ms / 1000)).toFixed(1)} tok/s`);
+        log("OUTPUT:", text.trim());
+      } catch (e) {
+        log("RUN FAIL", String(e));
+      } finally {
+        runBtn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

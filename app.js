@@ -1,13 +1,16 @@
-import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+import { Wllama } from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js";
+import WasmFromCDN from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm-from-cdn.js";
 
-env.allowLocalModels = false;
-
-// Smallest first: this device has no GPU and a weak CPU.
+// wllama = llama.cpp in WASM. Smallest model first for this weak CPU.
 const MODELS = [
-  { id: "onnx-community/Qwen3.5-0.8B-ONNX", dtype: "q4" },
-  { id: "LiquidAI/LFM2.5-230M-ONNX", dtype: "q4" },
-  { id: "onnx-community/Qwen3-0.6B-ONNX", dtype: "q4" },
-  { id: "onnx-community/Qwen2.5-0.5B-Instruct", dtype: "q4" },
+  {
+    id: "Qwen3.5-0.8B",
+    url: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf",
+  },
+  {
+    id: "LFM2.5-230M",
+    url: "https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf",
+  },
 ];
 
 const MAX_Q = 5;
@@ -397,6 +400,7 @@ const S = {
   items: [],
   trust: 0,
   cards: 0,
+  cites: [],
   doubt: 0,
   larp: 50,
   answered: 0,
@@ -452,26 +456,20 @@ async function loadModel() {
 
   loadingPromise = (async () => {
     let lastErr = null;
-    const override = new URLSearchParams(location.search).get("model");
-    const models = override
-      ? [{ id: "onnx-community/Qwen3-0.6B-ONNX", dtype: "q4" }, ...MODELS]
-      : MODELS;
-    for (const m of models) {
-      const webgpu = !!navigator.gpu;
-      const opts = {
-        dtype: m.dtype,
-        device: webgpu ? "webgpu" : "wasm",
-        progress_callback: (p) => {
-          if (p.status === "progress_total") {
-            showStatus(`loading ${m.id.split("/")[1]} · ${p.file || ""}`, p.progress ?? 0);
-            const b = $("enter-room");
-            if (b && !$("preview").classList.contains("hidden")) b.textContent = `Interviewer is arriving… ${Math.round(p.progress ?? 0)}%`;
-          } else if (p.status === "ready") showStatus(`${m.id.split("/")[1]} ready`, 100);
-        },
-      };
+    for (const m of MODELS) {
       try {
-        generator = await pipeline("text-generation", m.id, opts);
-        console.log("INTERVIEW LARP model:", m.id, opts.device);
+        showStatus(`loading ${m.id}…`);
+        const w = new Wllama({ default: WasmFromCDN.default });
+        await w.loadModelFromUrl(m.url, {
+          n_ctx: 1536,
+          n_batch: 128,
+          n_gpu_layers: navigator.gpu ? 99 : 0,
+          cache_type_k: "q8_0",
+          cache_type_v: "q8_0",
+        });
+        w.__id = m.id;
+        generator = w;
+        console.log("INTERVIEW LARP model:", m.id, "wllama");
         return generator;
       } catch (e) {
         lastErr = e;
@@ -487,6 +485,12 @@ async function loadModel() {
   } finally {
     loadingPromise = null;
   }
+}
+
+async function chat(messages, options = {}) {
+  const gen = await loadModel();
+  const res = await gen.createChatCompletion({ messages, ...options });
+  return res?.choices?.[0]?.message?.content ?? "";
 }
 
 function withTimeout(promise, ms, label) {
@@ -619,6 +623,7 @@ function startInterview() {
   logEl.innerHTML = "";
   const trustBonus = S.items.reduce((a, i) => a + i.trust, 0);
   S.cards = S.items.reduce((a, i) => a + i.cards, 0);
+  S.cites = S.items.flatMap((it) => Array.from({ length: it.cards || 0 }, () => ({ label: it.label, used: false })));
   S.trust = Math.max(0, Math.min(40, trustBonus));
   S.larp = startingLarp();
   S.doubt = 0;
@@ -634,6 +639,7 @@ function startInterview() {
 
   $("boss-taunt").textContent = S.content.boss.taunt;
   document.querySelectorAll(".booster").forEach((b) => (b.disabled = false));
+  renderCites();
 
   // Always open with the self-introduction, then draw from the full bank.
   const introIndex = S.bank.indexOf("Tell me about yourself.");
@@ -683,7 +689,6 @@ function thought(kind, custom = null) {
 async function judgeAnswer(text) {
   try {
     showStatus("the interviewer is thinking…", 90);
-    const gen = await withTimeout(loadModel(), 30000, "model load too slow");
     const resume = S.items.map((i) => `${i.label}${S.details[i.id] ? ` (${S.details[i.id]})` : ""}`).join(", ") || "empty resume";
     const candidates = S.bank
       .map((q, i) => ({ q, i }))
@@ -694,23 +699,21 @@ async function judgeAnswer(text) {
       {
         role: "system",
         content:
-          "You are a skeptical job interviewer. You decide how many trust points the answer earns, 0 to 30. 0 = caught bluffing or contradicting the resume, 10 = vague but smooth, 20 = solid, 30 = concrete and convincing. Reply with exactly: points|one short sentence|next question number. Example: 22|You named a real tradeoff.|3",
+          "You are a skeptical job interviewer. The resume is the source of truth for HARD FACTS: the candidate's name, companies, schools, degree, city. Check those first. Reply with EXACTLY ONE DIGIT and nothing else: 0 = contradicted the resume, caught bluffing, or empty; 1 = vague but smooth; 2 = solid; 3 = concrete with real detail such as numbers, tools, or measured results. Never give 2 or 3 to an answer that contradicts the resume.",
       },
       {
         role: "user",
         content:
           `Role: ${S.job.title}. Resume: ${resume}. Question: "${S.bank[S.current]}". Answer: "${text}".\n` +
-          `Next question options: ${candidates.map((c, n) => `${n + 1}) ${c.q}`).join(" ") || "none"}.\n` +
-          `Reply format: points|reaction|option number.`,
+          `One digit only.`,
       },
     ];
-    const out = await withTimeout(gen(messages, { max_new_tokens: 40, do_sample: false }), 15000, "judging too slow");
-    const t = out?.[0]?.generated_text;
-    const raw = Array.isArray(t) ? t[t.length - 1]?.content ?? "" : String(t ?? "");
-    const m = raw.match(/(\d{1,2})\s*\|\s*([^|\n]{0,100})\|?\s*(\d)?/);
-    const points = m ? Math.max(0, Math.min(30, Number(m[1]))) : 8;
-    const pick = m && m[3] ? candidates[Number(m[3]) - 1]?.i : undefined;
-    return { points, line: (m?.[2] || "").trim(), pick };
+    const raw = await withTimeout(chat(messages, { max_tokens: 8, temperature: 0 }), 20000, "judging too slow");
+    const m = raw.match(/([0-3])/);
+    let bucket = m ? Number(m[1]) : 1;
+    const specific = /\d|%|\b(api|latency|dataset|benchmark|deploy|test|sql|python|rust|eval|p95|p99)\b/i.test(text);
+    if (bucket === 1 && specific) bucket = 2;
+    return { points: [0, 10, 20, 30][bucket], line: "", pick: undefined };
   } catch (e) {
     console.warn("judge failed", e);
     const words = text.split(/\s+/).filter(Boolean).length;
@@ -856,7 +859,7 @@ function nextQuestion() {
 
 function useBooster(kind) {
   if (S.over || S.busy || !S.boosters[kind]) return;
-  const cost = { smile: 10, posture: 12, handshake: 15 }[kind];
+  const cost = { smile: 10, posture: 12, handshake: 15, clean: 12 }[kind];
   if (S.larp < cost) {
     log(`<span class="r">BOOSTER</span> Not enough LARP left to look confident.`);
     return;
@@ -873,8 +876,14 @@ function useBooster(kind) {
   } else if (kind === "posture") {
     S.doubt = Math.max(0, S.doubt - 1);
     retrigger($("hero-sprite"), "pivot", 450);
-    spawnFloat("−1 doubt", "good", "16%");
-    log(`<span class="r">BOOSTER</span> Your posture straightens. The room shifts. <span class="good">−1 doubt</span>`);
+    spawnFloat("−1 heat", "good", "16%");
+    log(`<span class="r">BOOSTER</span> Your posture straightens. The room shifts. <span class="good">−1 heat</span>`);
+  } else if (kind === "clean") {
+    S.doubt = Math.max(0, S.doubt - 1);
+    S.trust += 3;
+    retrigger($("hero-sprite"), "pivot", 450);
+    spawnFloat("−1 heat", "good", "16%");
+    log(`<span class="r">BOOSTER</span> You admit one thing. <span class="good">−1 heat, +3 trust</span>. Somehow that works.`);
   } else {
     S.handshake = true;
     retrigger($("hero-sprite"), "attack", 350);
@@ -884,7 +893,32 @@ function useBooster(kind) {
   renderMeters();
 }
 
-/* ---------- end ---------- */
+function renderCites() {
+  $("cite-row").innerHTML = S.cites.length
+    ? S.cites
+        .map(
+          (c, i) =>
+            `<button class="cite-chip ${c.used ? "used" : ""}" data-cite="${i}" ${c.used ? "disabled" : ""}>Cite: ${esc(c.label)}</button>`
+        )
+        .join("")
+    : `<div class="hint">No cite cards. Your resume is all vibes.</div>`;
+  document.querySelectorAll(".cite-chip").forEach((b) =>
+    b.addEventListener("click", () => useCite(Number(b.dataset.cite)))
+  );
+}
+
+function useCite(i) {
+  if (S.over || S.busy) return;
+  const c = S.cites[i];
+  if (!c || c.used) return;
+  c.used = true;
+  S.trust += 8;
+  retrigger($("hero-sprite"), "attack", 350);
+  spawnFloat("+8 trust", "good", "16%");
+  log(`<span class="r">CITE</span> You point at "${esc(c.label)}". <span class="good">+8 trust</span>, no heat.`);
+  renderCites();
+  renderMeters();
+}
 
 function finish(state) {
   S.over = true;
@@ -894,7 +928,7 @@ function finish(state) {
 
   const ranks = {
     offer: { title: "Offer Letter", line: "You filled the trust bar. Nobody checked the repo. Yet." },
-    exposed: { title: "Exposed", line: "Three doubts. The interviewer stopped writing and started staring." },
+    exposed: { title: "Exposed", line: "Three heat. The interviewer stopped writing and started staring." },
     burned: { title: "Frozen Up", line: "No composure left. The silence did the interview for you." },
     rejected: { title: "We'll Keep Your Resume", line: "Five questions, trust below the bar. The classic polite no." },
   };
@@ -903,7 +937,7 @@ function finish(state) {
   $("rank-line").textContent = r.line;
   $("end-stats").innerHTML = [
     `trust <b>${Math.min(100, S.trust)}</b>`,
-    `doubt <b>${S.doubt}/3</b>`,
+    `heat <b>${S.doubt}/3</b>`,
     `LARP left <b>${S.larp}</b>`,
     `role <b>${S.job.title}</b>`,
   ]

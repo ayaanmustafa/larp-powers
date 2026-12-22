@@ -779,6 +779,20 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 .user-dialogue .dlg-body { order: 1; }
 .user-dialogue .dlg-portrait { order: 2; }
 
+.cite-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cite-chip {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  border: 2px solid #2f6b3a;
+  background: rgba(126, 231, 135, .06);
+  color: var(--good);
+  padding: 8px 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.cite-chip:hover { background: rgba(126, 231, 135, .14); }
+.cite-chip.used { opacity: .3; border-color: #35353d; color: var(--dim); cursor: default; text-decoration: line-through; }
+
 @media (max-width: 640px) {
   .user-dialogue { bottom: 214px; left: 16px; right: 16px; width: auto; }
 }

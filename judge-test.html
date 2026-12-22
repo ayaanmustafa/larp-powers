@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>judge test</title>
+  <style>
+    body { background: #0b0b0c; color: #ecece7; font-family: ui-monospace, monospace; padding: 24px; }
+    button { background: #ffb020; border: 0; padding: 12px 16px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .4; }
+    pre { background: #111113; border: 1px solid #26262b; padding: 14px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>judge test</h1>
+  <button id="run">Run</button>
+  <pre id="out">idle</pre>
+
+  <script type="module">
+    import { Wllama } from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js";
+    import WasmFromCDN from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm-from-cdn.js";
+
+    const MODELS = {
+      qwen: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf",
+      qwen05: "https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+      lfm: "https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf",
+    };
+    const which = new URLSearchParams(location.search).get("model") || "qwen";
+    const layers = Number(new URLSearchParams(location.search).get("layers") || 0);
+
+    const ANSWERS = [
+      { k: "concrete", t: "I built an eval set from 400 real logs, compared against the old baseline on the same slice, and cut p95 latency from 820ms to 480ms." },
+      { k: "vague-smooth", t: "I leveraged cutting-edge AI to deliver a seamless, scalable solution that truly moved the needle for stakeholders." },
+      { k: "contradicts", t: "Honestly I never went to college, I just watched YouTube and now I am an expert in seven languages." },
+      { k: "pure-bluff", t: "I am very passionate and hardworking, I can do anything you need, just give me a chance." },
+      { k: "wrong-facts", t: "My name is Wrong Person and I worked at Zoho on a dashboard." },
+    ];
+
+    const RESUME = "CS degree (B.Tech CS), Kaggle medal (silver in CV), deployed model (a fraud model)";
+    const QUESTION = "How do you know your model is actually better?";
+    const SYS =
+      "You are a skeptical job interviewer. The resume is the source of truth for HARD FACTS: the candidate's name, companies, schools, degree, city. Check those first. Reply with EXACTLY ONE DIGIT and nothing else: 0 = contradicted the resume, caught bluffing, or empty; 1 = vague but smooth; 2 = solid; 3 = concrete with real detail such as numbers, tools, or measured results. Never give 2 or 3 to an answer that contradicts the resume.";
+
+    const out = document.getElementById("out");
+    const runBtn = document.getElementById("run");
+    const write = (s) => { out.textContent += "\n" + s; };
+
+    runBtn.onclick = async () => {
+      runBtn.disabled = true;
+      out.textContent = `model: ${which}`;
+      const t0 = performance.now();
+      const w = new Wllama({ default: WasmFromCDN.default });
+      try {
+        await w.loadModelFromUrl(MODELS[which], { n_ctx: 1536, n_batch: 128, n_gpu_layers: layers, cache_type_k: "q8_0", cache_type_v: "q8_0" });
+        write(`LOAD OK ${Math.round(performance.now() - t0)} ms · layers ${layers}`);
+      } catch (e) {
+        write("LOAD FAIL " + e);
+        runBtn.disabled = false;
+        return;
+      }
+
+      for (let i = 0; i < ANSWERS.length; i++) {
+        const a = ANSWERS[i];
+        write(`\n[${i + 1}/${ANSWERS.length}] ${a.k}`);
+        const t1 = performance.now();
+        try {
+          const res = await w.createChatCompletion({
+            messages: [
+              { role: "system", content: SYS },
+              { role: "user", content: `Role: ML Engineer. Resume: ${RESUME}. Question: "${QUESTION}". Answer: "${a.t}".\nOne digit only.` },
+            ],
+            max_tokens: 8,
+            temperature: 0,
+            chat_template_kwargs: { enable_thinking: false },
+          });
+          const msg = res?.choices?.[0]?.message || {};
+          const raw = (msg.content || msg.reasoning_content || "").replace(/\s+/g, " ").trim();
+          write(`  ${Math.round(performance.now() - t1)} ms · ${raw}`);
+        } catch (e) {
+          write("  FAIL " + e);
+        }
+      }
+      write("\nDONE");
+      runBtn.disabled = false;
+    };
+  </script>
+</body>
+</html>
