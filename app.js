@@ -769,8 +769,8 @@ async function preloadModel() {
   btn.textContent = "Interviewer is arriving…";
   try {
     await loadModel();
-    btn.textContent = "Enter the interview ▸";
     btn.disabled = false;
+    startCountdown(10);
   } catch (e) {
     console.warn("preload failed", e);
     btn.textContent = "Enter anyway ▸";
@@ -778,11 +778,36 @@ async function preloadModel() {
   }
 }
 
-$("start-interview").addEventListener("click", prepareInterview);
-$("enter-room").addEventListener("click", () => {
+let autoTimer = null;
+
+function enterInterview() {
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+  }
   $("preview").classList.add("hidden");
   startInterview();
-});
+}
+
+function startCountdown(sec) {
+  const btn = $("enter-room");
+  let left = sec;
+  if (autoTimer) clearInterval(autoTimer);
+  btn.textContent = `Entering in ${left}s…`;
+  autoTimer = setInterval(() => {
+    left -= 1;
+    if (left <= 0) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      enterInterview();
+    } else {
+      btn.textContent = `Entering in ${left}s…`;
+    }
+  }, 1000);
+}
+
+$("start-interview").addEventListener("click", prepareInterview);
+$("enter-room").addEventListener("click", enterInterview);
 playBtn.addEventListener("click", answer);
 nextBtn.addEventListener("click", nextQuestion);
 inputEl.addEventListener("keydown", (e) => e.key === "Enter" && answer());
