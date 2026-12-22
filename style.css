@@ -845,7 +845,7 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 .scene-floor { height: 160px; }
 
 /* dialogue hugging the bottom of the big scene */
-.dialogue { bottom: 22px; right: 20px; width: min(56%, 600px); }
+.dialogue { bottom: 132px; right: 24px; width: min(52%, 560px); }
 .user-dialogue { bottom: 22px; left: 20px; right: auto; width: min(38%, 400px); }
 main { max-width: 1080px; }
 
