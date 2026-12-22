@@ -913,11 +913,11 @@ main { max-width: 1080px; }
 
 .desk-scene { width: 350px; height: 220px; bottom: 150px; }
 .desk { width: 306px; height: 124px; }
-.desk-top { height: 18px; background: #5a3f2c; border-color: #2a1d13; }
+.desk-top { bottom: 96px; height: 18px; background: #5a3f2c; border-color: #2a1d13; }
 .desk-front {
   background: linear-gradient(180deg, #3f2c1e, #2a1d13);
   border-color: #1b120c;
-  height: 46px;
+  height: 98px;
 }
 .desk-monitor {
   background: #16222f;
@@ -952,7 +952,7 @@ main { max-width: 1080px; }
 
 .plant { bottom: 128px; }
 
-.boosters { grid-template-columns: repeat(3, 1fr); }
+.boosters { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 @media (max-width: 760px) { .boosters { grid-template-columns: 1fr; } }
 
 /* toned down chrome */
