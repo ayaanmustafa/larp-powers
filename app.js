@@ -15,7 +15,7 @@ const MODELS = [
 
 const MAX_Q = 5;
 const BUDGET = 50;
-const WORD_LIMIT = 25;
+const WORD_LIMIT = 40;
 
 const JOBS = [
   {
@@ -39,7 +39,7 @@ const JOBS = [
       "Explain a model you trained and what it actually did.",
       "Your accuracy is 99% and the demo fails. Why?",
       "How do you detect data leakage?",
-      "You have one GPU and three ideas. Pick one.",
+      "You have one week and a noisy dataset. What do you do first?",
       "Explain overfitting to a product manager.",
       "A metric improves but users complain. Now?",
       "How do you build an eval set with no labels?",
@@ -115,7 +115,7 @@ const JOBS = [
       "Why is your game fun?",
       "Show me a bug you fixed.",
       "How do you scope a game jam?",
-      "What game taught you something?",
+      "What game mechanic do you wish you'd built?",
       "Your artist quits. Now?",
       "Frame budget is gone. Debug it.",
       "Pitch me your game in one line.",
@@ -202,7 +202,7 @@ const EXTRA_QUESTIONS = {
     "You have a Sharpe of 5. Believe it?",
     "How do you handle drawdowns?",
     "What's a market inefficiency you've seen?",
-    "Python or C++ for a backtest?",
+    "When would you choose C++ over Python in a backtest?",
   ],
   gamedev: [
     "What's the first minute of your game like?",
@@ -241,8 +241,8 @@ const COMMON_QUESTIONS = [
   "What questions do you have for me?",
   "Describe a project you abandoned.",
   "How do you decide what to work on?",
-  "What's a tool you overuse?",
-  "Convince me in one sentence.",
+  "What's a tool you reach for too often, and what should you use instead?",
+  "Give me your one-sentence pitch for why you fit this role.",
   "Describe a project you're proud of.",
   "What do you do when stuck?",
   "How do you take feedback?",
@@ -534,6 +534,38 @@ function spawnFloat(text, cls = "", left = "50%") {
   setTimeout(() => el.remove(), 1100);
 }
 
+/* ---------- sound (WebAudio, no assets) ---------- */
+
+let audioCtx = null;
+let muted = false;
+
+const SFX = {
+  click: [240, 0.05, "square"],
+  hit: [120, 0.16, "sawtooth"],
+  gain: [440, 0.1, "triangle"],
+  charge: [330, 0.12, "triangle"],
+  boost: [660, 0.1, "triangle"],
+  fail: [80, 0.22, "square"],
+  win: [523, 0.3, "square"],
+};
+
+function sfx(kind) {
+  if (muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const [freq, dur, type] = SFX[kind] || SFX.click;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+
 /* ---------- setup screens ---------- */
 
 function renderJobs() {
@@ -623,15 +655,16 @@ function startInterview() {
   logEl.innerHTML = "";
   const trustBonus = S.items.reduce((a, i) => a + i.trust, 0);
   S.cards = S.items.reduce((a, i) => a + i.cards, 0);
-  S.cites = S.items.flatMap((it) => Array.from({ length: it.cards || 0 }, () => ({ label: it.label, used: false })));
-  S.trust = Math.max(0, Math.min(40, trustBonus));
+  S.cites = S.items.flatMap((it) => Array.from({ length: it.cards || 0 }, () => ({ id: it.id, label: it.label, heat: it.heat || 0, used: false })));
+  S.trust = Math.max(0, Math.min(20, trustBonus));
   S.larp = startingLarp();
   S.doubt = 0;
   S.answered = 0;
   S.asked = [];
   S.over = false;
   S.busy = false;
-  S.boosters = { smile: true, posture: true, handshake: true };
+  S.boosters = { smile: true, posture: true, handshake: true, clean: true };
+  S.boosterUsedThisQ = false;
   S.handshake = false;
   S.content = { boss: { name: "The Interviewer", taunt: "\"So. Tell me about yourself.\"" } };
   $("user-dialogue").classList.add("hidden");
@@ -639,6 +672,7 @@ function startInterview() {
 
   $("boss-taunt").textContent = S.content.boss.taunt;
   document.querySelectorAll(".booster").forEach((b) => (b.disabled = false));
+  document.querySelectorAll(".booster").forEach((b) => (b.disabled = !S.boosters[b.dataset.boost]));
   renderCites();
 
   // Always open with the self-introduction, then draw from the full bank.
@@ -664,6 +698,17 @@ function setQuestion(index) {
 function say(name, text) {
   $("dlg-name").textContent = name;
   $("dlg-text").textContent = text;
+  const portrait = document.querySelector("#dialogue .dlg-portrait svg");
+  if (portrait) retrigger(portrait, "talk", 700);
+}
+
+function showVerdict(text) {
+  const el = $("verdict-line");
+  el.textContent = text;
+  el.classList.remove("hidden");
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
 }
 
 function renderMeters() {
@@ -713,11 +758,11 @@ async function judgeAnswer(text) {
     let bucket = m ? Number(m[1]) : 1;
     const specific = /\d|%|\b(api|latency|dataset|benchmark|deploy|test|sql|python|rust|eval|p95|p99)\b/i.test(text);
     if (bucket === 1 && specific) bucket = 2;
-    return { points: [0, 10, 20, 30][bucket], line: "", pick: undefined };
+    return { points: [0, 8, 15, 22][bucket], line: "", pick: undefined };
   } catch (e) {
     console.warn("judge failed", e);
-    const words = text.split(/\s+/).filter(Boolean).length;
-    return { points: Math.min(30, words * 2), line: "", pick: undefined };
+    const specific = /\d|%|\b(api|latency|dataset|benchmark|deploy|test|sql|python|rust|eval)\b/i.test(text);
+    return { points: specific ? 15 : 8, line: "", pick: undefined };
   } finally {
     hideStatus();
   }
@@ -730,7 +775,8 @@ function factCheck(text) {
   const realName = S.persona.name.toLowerCase();
   const [realFirst, realLast] = realName.split(/\s+/);
   const nameMatch = t.match(/(?:my name is|i am|i'm)\s+([a-z]+)(?:\s+([a-z]+))?/);
-  if (nameMatch) {
+  const notAName = new Set(["a", "an", "the", "not", "very", "so", "just", "also", "still", "here", "there", "now", "then", "quick", "fast", "good", "bad", "hard", "always", "never", "confident", "passionate", "excited"]);
+  if (nameMatch && nameMatch[1].length > 1 && !notAName.has(nameMatch[1])) {
     const saidFirst = nameMatch[1];
     const saidLast = nameMatch[2] || "";
     if (saidFirst !== realFirst || (saidLast && saidLast !== realLast)) {
@@ -738,9 +784,12 @@ function factCheck(text) {
     }
   }
 
+  const currentQ = (S.bank[S.current] || "").toLowerCase();
   for (const it of S.items) {
     const right = (S.details[it.id] || "").toLowerCase();
     if (!right) continue;
+    const subject = it.label.toLowerCase().split(/\s+/)[0];
+    if (!currentQ.includes(subject)) continue;
     const pool = DETAILS[it.id] || [];
     const wrong = pool.find((d) => d.toLowerCase() !== right && t.includes(d.toLowerCase()));
     if (wrong && !t.includes(right)) {
@@ -774,13 +823,11 @@ async function answer() {
   const judge = await judgeAnswer(text);
   let points = judge.points;
   const issues = factCheck(text);
-  if (issues.length) {
-    points = Math.min(points, 3);
-    log(`<span class="r">FACT CHECK</span> <span class="dmg">${issues.map(esc).join(" ")}</span>`);
-  }
-  if (text.split(/\s+/).filter(Boolean).length < 5) points = Math.min(points, 3);
+  const caught = issues.length > 0;
+  if (caught) points = 0;
+  if (!caught && text.split(/\s+/).filter(Boolean).length < 5) points = Math.min(points, 3);
   if (S.handshake) {
-    points = Math.min(30, points + 6);
+    points = Math.min(22, points + 6);
     S.handshake = false;
   }
 
@@ -794,43 +841,65 @@ async function answer() {
 
   const resumeHit = S.items.some((i) => text.toLowerCase().includes(i.label.toLowerCase().split(" ")[0]));
   const bonus = resumeHit ? 4 : 0;
+  let verdict = "";
 
-  if (points >= 20) {
+  if (caught) {
+    S.doubt = Math.min(3, S.doubt + 1);
+    S.trust = Math.max(0, S.trust - 4);
+    S.larp = Math.max(0, S.larp - 10);
+    retrigger($("boss-sprite"), "laugh", 500);
+    spawnFloat("caught", "dmg", "64%");
+    sfx("fail");
+    thought("bad");
+    log(`<span class="r">FACT CHECK</span> <span class="dmg">${issues.map(esc).join(" ")}</span>`);
+    verdict = `Fact check failed · −4 trust · −10 LARP · +1 heat`;
+  } else if (points >= 15) {
     S.trust += points + bonus;
     S.larp = Math.max(0, S.larp - 10);
+    S.doubt = Math.max(0, S.doubt - 1);
     retrigger($("hero-sprite"), "attack", 400);
     retrigger($("boss-sprite"), "hit", 450);
     spawnFloat(`+${points + bonus} trust`, "good", "64%");
+    sfx("hit");
     thought("convinced");
-  } else if (points >= 10) {
+    verdict = `Concrete · +${points + bonus} trust · −10 LARP · −1 heat`;
+  } else if (points >= 8) {
     S.trust += points + bonus;
     S.larp = Math.max(0, S.larp - 6);
     retrigger($("hero-sprite"), "pivot", 450);
     spawnFloat(`+${points + bonus} trust`, "good", "64%");
+    sfx("gain");
     thought("neutral");
+    verdict = `Solid · +${points + bonus} trust · −6 LARP`;
   } else if (points >= 1) {
-    // undetected larp: the story holds, so you gain LARP
+    // undetected larp: the story holds, so you gain LARP, at the cost of heat
     S.larp = Math.min(100, S.larp + 14);
     S.trust += Math.max(2, points);
+    S.doubt = Math.min(3, S.doubt + 1);
     retrigger($("hero-sprite"), "charge", 500);
     spawnFloat("+14 LARP", "", "16%");
+    sfx("charge");
     thought("neutral");
+    verdict = `Smooth but vague · +14 LARP · +1 heat`;
   } else {
-    S.doubt += 1;
+    S.doubt = Math.min(3, S.doubt + 1);
     S.trust = Math.max(0, S.trust - 4);
     retrigger($("boss-sprite"), "laugh", 500);
     spawnFloat("caught", "dmg", "64%");
+    sfx("fail");
     thought("bad");
+    verdict = `Caught bluffing · −4 trust · +1 heat`;
   }
 
   if (judge.line && judge.line.length > 4) log(`<span class="r">INTERVIEWER</span> ${esc(judge.line)}`);
-  log(`<span class="r">RESULT</span> ${points >= 20 ? "Concrete. The room believes you." : points >= 10 ? "Solid. Nothing to catch." : points >= 1 ? "Smooth. Suspiciously smooth, but it holds." : "Caught. The resume just moved in the interviewer's hands."}`);
+  log(`<span class="r">RESULT</span> ${points >= 15 ? "Concrete. The room believes you." : points >= 8 ? "Solid. Nothing to catch." : points >= 1 ? "Smooth. Suspiciously smooth, but it holds." : "Caught. The resume just moved in the interviewer's hands."}`);
+  showVerdict(verdict);
 
   renderMeters();
 
-  if (S.trust >= 100) return finish("offer");
   if (S.doubt >= 3) return finish("exposed");
   if (S.larp <= 0) return finish("burned");
+  if (S.trust >= 100) return finish("offer");
 
   S.answered += 1;
   if (S.answered >= MAX_Q) return finish("rejected");
@@ -850,6 +919,9 @@ function nextQuestion() {
   $("user-dialogue").classList.add("hidden");
   setQuestion(idx);
   S.busy = false;
+  S.boosterUsedThisQ = false;
+  $("verdict-line").classList.add("hidden");
+  document.querySelectorAll(".booster").forEach((b) => { b.disabled = !S.boosters[b.dataset.boost]; });
   inputEl.disabled = false;
   playBtn.disabled = false;
   inputEl.focus();
@@ -858,14 +930,16 @@ function nextQuestion() {
 /* ---------- boosters ---------- */
 
 function useBooster(kind) {
-  if (S.over || S.busy || !S.boosters[kind]) return;
+  if (S.over || S.busy || S.boosterUsedThisQ || !S.boosters[kind]) return;
   const cost = { smile: 10, posture: 12, handshake: 15, clean: 12 }[kind];
   if (S.larp < cost) {
     log(`<span class="r">BOOSTER</span> Not enough LARP left to look confident.`);
     return;
   }
   S.boosters[kind] = false;
+  S.boosterUsedThisQ = true;
   S.larp -= cost;
+  sfx("boost");
   document.querySelector(`.booster[data-boost="${kind}"]`).disabled = true;
 
   if (kind === "smile") {
@@ -891,15 +965,25 @@ function useBooster(kind) {
     log(`<span class="r">BOOSTER</span> Firm handshake. Points for presence. Next answer judged higher.`);
   }
   renderMeters();
+  document.querySelectorAll(".booster").forEach((b) => (b.disabled = true));
+}
+
+function citeRelevant(c) {
+  const q = (S.bank[S.current] || "").toLowerCase();
+  const words = c.label.toLowerCase().split(/\s+/).filter((w) => w.length > 3);
+  const detail = (S.details[c.id] || "").toLowerCase();
+  return words.some((w) => q.includes(w)) || (detail && q.includes(detail.split(/\s+/)[0]));
 }
 
 function renderCites() {
   $("cite-row").innerHTML = S.cites.length
     ? S.cites
-        .map(
-          (c, i) =>
-            `<button class="cite-chip ${c.used ? "used" : ""}" data-cite="${i}" ${c.used ? "disabled" : ""}>Cite: ${esc(c.label)}</button>`
-        )
+        .map((c, i) => {
+          const rel = citeRelevant(c);
+          const dis = c.used || !rel || S.larp < 5;
+          const title = c.used ? "already used" : !rel ? "the interviewer isn't asking about this" : S.larp < 5 ? "not enough LARP" : "cite this claim";
+          return `<button class="cite-chip ${c.used ? "used" : ""} ${!rel && !c.used ? "irrelevant" : ""}" data-cite="${i}" title="${title}" ${dis ? "disabled" : ""}>Cite: ${esc(c.label)} <span class="cite-meta">5 LARP${c.heat ? ` · H${c.heat}` : ""}</span></button>`;
+        })
         .join("")
     : `<div class="hint">No cite cards. Your resume is all vibes.</div>`;
   document.querySelectorAll(".cite-chip").forEach((b) =>
@@ -910,18 +994,22 @@ function renderCites() {
 function useCite(i) {
   if (S.over || S.busy) return;
   const c = S.cites[i];
-  if (!c || c.used) return;
+  if (!c || c.used || !citeRelevant(c) || S.larp < 5) return;
   c.used = true;
+  S.larp -= 5;
   S.trust += 8;
+  S.doubt = Math.min(3, S.doubt + (c.heat || 0));
+  sfx("gain");
   retrigger($("hero-sprite"), "attack", 350);
   spawnFloat("+8 trust", "good", "16%");
-  log(`<span class="r">CITE</span> You point at "${esc(c.label)}". <span class="good">+8 trust</span>, no heat.`);
+  log(`<span class="r">CITE</span> You point at "${esc(c.label)}". <span class="good">+8 trust</span>, −5 LARP${c.heat ? `, +${c.heat} heat` : ""}.`);
   renderCites();
   renderMeters();
 }
 
 function finish(state) {
   S.over = true;
+  sfx(state === "offer" ? "win" : "fail");
   inputEl.disabled = true;
   playBtn.disabled = true;
   document.querySelectorAll(".booster").forEach((b) => (b.disabled = true));
@@ -988,6 +1076,14 @@ function prepareInterview() {
   $("rs-address").value = p.address;
   $("rs-email").value = p.email;
   $("rs-phone").value = p.phone;
+  ["rs-name", "rs-address", "rs-email", "rs-phone"].forEach((id) =>
+    $(id).addEventListener("input", () => {
+      S.persona.name = $("rs-name").value.toUpperCase();
+      S.persona.address = $("rs-address").value;
+      S.persona.email = $("rs-email").value;
+      S.persona.phone = $("rs-phone").value;
+    })
+  );
   $("rs-summary").textContent = `${S.job.title} candidate. ${S.items.length} claims on the record. All of them defensible, allegedly.`;
 
   const edu = S.items.filter((i) => ["degree", "bootcamp", "gpa", "unrelated"].includes(i.id));
@@ -1067,6 +1163,12 @@ inputEl.addEventListener("input", () => {
   el.classList.toggle("over", n > WORD_LIMIT);
 });
 document.querySelectorAll(".booster").forEach((b) => b.addEventListener("click", () => useBooster(b.dataset.boost)));
+$("mute").addEventListener("click", () => {
+  muted = !muted;
+  $("mute").textContent = muted ? "♪ OFF" : "♪ ON";
+  if (!muted) sfx("click");
+});
+
 $("again").addEventListener("click", () => {
   endEl.classList.add("hidden");
   startEl.classList.remove("hidden");

@@ -748,7 +748,20 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
   cursor: pointer;
   box-shadow: 3px 3px 0 #000;
 }
-.next-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.mute {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 3px 6px;
+  margin-left: 8px;
+  cursor: pointer;
+}
+.mute:hover { border-color: var(--accent); color: var(--accent); }
+
+.dlg-portrait svg.talk { animation: talk .32s steps(2) 2; }
+@keyframes talk { 50% { transform: translateY(-3px) scale(1.05); } }
 
 .user-dialogue {
   bottom: 150px;
@@ -780,6 +793,17 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 .user-dialogue .dlg-portrait { order: 2; }
 
 .cite-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict-line {
+  font-family: "Press Start 2P", var(--mono);
+  font-size: 8px;
+  line-height: 1.8;
+  color: var(--good);
+  border: 2px solid #2f6b3a;
+  background: rgba(126, 231, 135, .05);
+  padding: 10px 12px;
+}
+.verdict-line.flash { animation: verdictIn .25s steps(3); }
+@keyframes verdictIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .cite-chip {
   font-family: var(--mono);
   font-size: 10.5px;
@@ -792,6 +816,8 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 }
 .cite-chip:hover { background: rgba(126, 231, 135, .14); }
 .cite-chip.used { opacity: .3; border-color: #35353d; color: var(--dim); cursor: default; text-decoration: line-through; }
+.cite-chip.irrelevant { opacity: .35; border-color: #35353d; color: var(--dim); }
+.cite-meta { opacity: .7; font-size: 9px; }
 
 @media (max-width: 640px) {
   .user-dialogue { bottom: 214px; left: 16px; right: 16px; width: auto; }

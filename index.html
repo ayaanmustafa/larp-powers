@@ -21,7 +21,7 @@
   </div>
   <header class="top">
     <div class="brand"><span class="cursor">▮</span> INTERVIEW<span class="slash">/</span>LARP</div>
-    <div class="tagline">the more you larp, the less you larp</div>
+    <div class="tagline">the more you larp, the less you larp <button id="mute" class="mute" title="toggle sound">♪ ON</button></div>
   </header>
 
   <main>
@@ -103,8 +103,8 @@
               <rect x="4" y="3" width="1" height="2" fill="#b9b9b3"/>
               <rect x="11" y="3" width="1" height="2" fill="#b9b9b3"/>
               <rect x="5" y="3" width="6" height="5" fill="#d9a879"/>
-              <rect x="5" y="4" width="2" height="1" fill="#1b1b1f"/>
-              <rect x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect class="eye" x="5" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect class="eye" x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
               <rect x="7" y="4" width="2" height="1" fill="#7aa2ff"/>
               <rect x="5" y="5" width="2" height="1" fill="#7aa2ff"/>
               <rect x="9" y="5" width="2" height="1" fill="#7aa2ff"/>
@@ -156,8 +156,8 @@
               <rect x="12" y="1" width="2" height="3" fill="#ff6b5e"/>
               <rect x="4" y="2" width="8" height="1" fill="#b9b9b3"/>
               <rect x="5" y="3" width="6" height="5" fill="#d9a879"/>
-              <rect x="5" y="4" width="2" height="1" fill="#1b1b1f"/>
-              <rect x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect class="eye" x="5" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect class="eye" x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
               <rect x="7" y="4" width="2" height="1" fill="#7aa2ff"/>
               <rect x="5" y="5" width="2" height="1" fill="#7aa2ff"/>
               <rect x="9" y="5" width="2" height="1" fill="#7aa2ff"/>
@@ -210,6 +210,8 @@
         </div>
       </div>
 
+      <div id="verdict-line" class="verdict-line hidden"></div>
+
       <div id="cite-row" class="cite-row"></div>
 
       <div class="boosters">
@@ -235,7 +237,7 @@
         <input id="intent" type="text" maxlength="180" placeholder="Answer in one or two lines…" autocomplete="off" spellcheck="false" />
         <button id="play" class="btn" disabled>Answer</button>
       </div>
-      <div class="hint"><span id="word-count">0 / 25 words</span> · his wife has called twice, he is going home at 6</div>
+      <div class="hint"><span id="word-count">0 / 40 words</span> · his wife has called twice, he is going home at 6</div>
 
       <div id="log" class="log" hidden></div>
     </section>
