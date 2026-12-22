@@ -47,14 +47,19 @@
       <button id="start-interview" class="btn" disabled>Start interview</button>
     </section>
 
-    <section id="preview" class="builder hidden">
-      <div class="kicker">your resume · memorize it</div>
-      <div id="preview-title" class="power-name">Software Engineer</div>
-      <p class="hint">Some details were filled in for you. The interviewer will ask about them. Forgetting your own resume is the fastest way to get caught.</p>
-      <div class="built">
-        <ul id="preview-list" class="resume-list"></ul>
+    <section id="preview" class="resume-wrap hidden">
+      <div class="resume-sheet" id="resume-sheet">
+        <header class="resume-head">
+          <div id="rs-name" class="rs-name">AYAAN MUSTAFA</div>
+          <div id="rs-contact" class="rs-contact">Bengaluru, India · ayaan@example.com · +91 98765 43210</div>
+        </header>
+        <div class="rs-section"><h3>SUMMARY</h3><p id="rs-summary"></p></div>
+        <div class="rs-section"><h3>EXPERIENCE</h3><div id="rs-experience"></div></div>
+        <div class="rs-section"><h3>EDUCATION</h3><div id="rs-education"></div></div>
+        <div class="rs-section"><h3>SKILLS</h3><div id="rs-skills"></div></div>
+        <div class="rs-note">Incorrect information loses points. The interviewer remembers this page.</div>
       </div>
-      <button id="enter-room" class="btn">Enter the room</button>
+      <button id="enter-room" class="btn" disabled>Interviewer is arriving…</button>
     </section>
 
     <section id="game" class="game hidden">

@@ -282,8 +282,11 @@ async function loadModel() {
         dtype: m.dtype,
         device: webgpu ? "webgpu" : "wasm",
         progress_callback: (p) => {
-          if (p.status === "progress_total") showStatus(`loading ${m.id.split("/")[1]} · ${p.file || ""}`, p.progress ?? 0);
-          else if (p.status === "ready") showStatus(`${m.id.split("/")[1]} ready`, 100);
+          if (p.status === "progress_total") {
+            showStatus(`loading ${m.id.split("/")[1]} · ${p.file || ""}`, p.progress ?? 0);
+            const b = $("enter-room");
+            if (b && !$("preview").classList.contains("hidden")) b.textContent = `Interviewer is arriving… ${Math.round(p.progress ?? 0)}%`;
+          } else if (p.status === "ready") showStatus(`${m.id.split("/")[1]} ready`, 100);
         },
       };
       try {
@@ -499,7 +502,7 @@ async function judgeAnswer(text) {
       {
         role: "system",
         content:
-          "You are a skeptical job interviewer. You decide how many trust points the answer earns, 0 to 30. 0 = caught bluffing, 10 = vague but smooth, 20 = solid, 30 = concrete and convincing. Reply with exactly: points|one short sentence|next question number. Example: 22|You named a real tradeoff.|3",
+          "You are a skeptical job interviewer. You decide how many trust points the answer earns, 0 to 30. 0 = caught bluffing or contradicting the resume, 10 = vague but smooth, 20 = solid, 30 = concrete and convincing. Reply with exactly: points|one short sentence|next question number. Example: 22|You named a real tradeoff.|3",
       },
       {
         role: "user",
@@ -687,13 +690,55 @@ $("back").addEventListener("click", () => {
 function prepareInterview() {
   S.details = {};
   S.items.forEach((it) => (S.details[it.id] = makeDetail(it)));
+  S.persona = {
+    name: "AYAAN MUSTAFA",
+    address: "Bengaluru, India",
+    email: "ayaan.mustafa@example.com",
+    phone: "+91 98765 43210",
+  };
+
   builderEl.classList.add("hidden");
   $("preview").classList.remove("hidden");
-  $("preview-title").textContent = S.job.title;
-  $("preview-list").innerHTML = S.items
-    .map((it) => `<li><b>${esc(it.label)}</b> <span class="dim">· ${esc(S.details[it.id])}</span></li>`)
+
+  const p = S.persona;
+  $("rs-name").textContent = p.name;
+  $("rs-contact").textContent = `${p.address} · ${p.email} · ${p.phone}`;
+  $("rs-summary").textContent = `${S.job.title} candidate. ${S.items.length} claims on the record. All of them defensible, allegedly.`;
+
+  const edu = S.items.filter((i) => ["degree", "bootcamp", "gpa", "unrelated"].includes(i.id));
+  const skills = S.items.filter((i) => ["cert", "expert", "portfolio"].includes(i.id));
+  const exp = S.items.filter((i) => !edu.includes(i) && !skills.includes(i));
+
+  const entry = (it, meta) =>
+    `<div class="rs-entry"><div class="rs-role">${esc(it.label)}</div><div class="rs-meta">${esc(meta)}</div><div class="rs-bullet">Shipped something small, broke it once, fixed it in public.</div></div>`;
+
+  $("rs-experience").innerHTML = exp.length
+    ? exp.map((it) => entry(it, `${S.details[it.id]} · 2025`)).join("")
+    : `<div class="rs-entry"><div class="rs-role">Independent builder</div><div class="rs-meta">self-directed · 2025</div></div>`;
+  $("rs-education").innerHTML = edu.length
+    ? edu.map((it) => entry(it, S.details[it.id])).join("")
+    : `<div class="rs-entry"><div class="rs-role">Self-taught</div><div class="rs-meta">the internet</div></div>`;
+  $("rs-skills").innerHTML = [...skills.map((i) => i.label), "Python", "TypeScript", "Git", "Prompting"]
+    .map((s) => `<span class="skill-chip">${esc(s)}</span>`)
     .join("");
+
   $("preview").scrollIntoView({ behavior: "smooth", block: "start" });
+  preloadModel();
+}
+
+async function preloadModel() {
+  const btn = $("enter-room");
+  btn.disabled = true;
+  btn.textContent = "Interviewer is arriving…";
+  try {
+    await loadModel();
+    btn.textContent = "Enter the interview ▸";
+    btn.disabled = false;
+  } catch (e) {
+    console.warn("preload failed", e);
+    btn.textContent = "Enter anyway ▸";
+    btn.disabled = false;
+  }
 }
 
 $("start-interview").addEventListener("click", prepareInterview);

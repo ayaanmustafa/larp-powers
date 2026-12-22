@@ -772,3 +772,58 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
   .boosters { grid-template-columns: 1fr; }
 }
 
+/* ---------- full resume page ---------- */
+
+.resume-wrap { display: grid; gap: 18px; justify-items: center; }
+
+.resume-sheet {
+  width: 100%;
+  max-width: 780px;
+  background: #ece7d8;
+  color: #1b1b1f;
+  padding: 34px 38px;
+  border: 3px solid #0d0d0f;
+  box-shadow: 8px 8px 0 #000;
+  font-family: var(--mono);
+  image-rendering: pixelated;
+}
+
+.resume-head { border-bottom: 3px double #1b1b1f; padding-bottom: 12px; margin-bottom: 16px; }
+.rs-name { font-family: "Press Start 2P", var(--mono); font-size: clamp(14px, 2.4vw, 20px); letter-spacing: .05em; }
+.rs-contact { font-size: 11.5px; margin-top: 9px; color: #3a3a42; }
+
+.rs-section h3 {
+  font-family: "Press Start 2P", var(--mono);
+  font-size: 9px;
+  letter-spacing: .05em;
+  border-bottom: 2px solid #1b1b1f;
+  padding-bottom: 5px;
+  margin: 20px 0 10px;
+}
+.rs-summary { margin: 0; }
+.rs-entry { margin-bottom: 12px; }
+.rs-role { font-weight: 600; font-size: 13px; }
+.rs-meta { font-size: 11px; color: #55555a; }
+.rs-bullet { font-size: 11.5px; margin-top: 3px; }
+.rs-bullet::before { content: "▸ "; }
+.skill-chip { display: inline-block; border: 1px solid #1b1b1f; padding: 2px 6px; margin: 0 5px 5px 0; font-size: 10px; }
+.rs-note { margin-top: 20px; border-top: 2px dashed #1b1b1f; padding-top: 10px; font-size: 11px; font-style: italic; }
+
+#enter-room { min-width: 290px; }
+#enter-room:disabled { cursor: wait; }
+
+/* builder polish */
+.builder-head { margin-top: 10px; }
+.budget-box .score { font-size: 42px; }
+.item { padding: 13px 14px; font-size: 12px; }
+.item.selected { box-shadow: 3px 3px 0 #000, inset 0 0 0 1px var(--accent); }
+.item.selected .item-label::after { content: " ✓"; color: var(--accent); }
+.item-grid { gap: 10px; }
+.resume-list { font-size: 13px; gap: 7px; }
+#start-interview { padding: 15px 22px; font-size: 9px; }
+
+@media (max-width: 640px) {
+  .resume-sheet { padding: 20px 18px; }
+  #enter-room { min-width: 0; width: 100%; }
+}
+
