@@ -664,15 +664,16 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 /* dialogue box */
 .dialogue {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
+  left: auto;
+  right: 16px;
+  width: min(58%, 500px);
+  bottom: 292px;
   z-index: 6;
   display: flex;
   gap: 14px;
   align-items: flex-start;
   padding: 14px 16px;
-  min-height: 136px;
+  min-height: 104px;
   background: rgba(14, 10, 24, .94);
   border: 4px solid #c9a227;
   box-shadow:
@@ -750,9 +751,10 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 .next-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 
 .user-dialogue {
-  bottom: 172px;
-  left: 34px;
-  right: 34px;
+  bottom: 150px;
+  left: 16px;
+  right: auto;
+  width: min(40%, 340px);
   min-height: 82px;
   padding: 10px 14px;
   border-color: #7aa2ff;
@@ -778,7 +780,91 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 .user-dialogue .dlg-portrait { order: 2; }
 
 @media (max-width: 640px) {
-  .user-dialogue { bottom: 214px; left: 16px; right: 16px; }
+  .user-dialogue { bottom: 214px; left: 16px; right: 16px; width: auto; }
+}
+
+@media (max-width: 760px) {
+  .dialogue { left: 12px; right: 12px; width: auto; bottom: 118px; }
+  .user-dialogue { left: 12px; right: 12px; width: auto; bottom: 12px; }
+}
+
+/* ---------- pokemon-scale scene ---------- */
+
+.game { max-width: 1080px; margin: 0 auto; }
+
+.office {
+  height: clamp(540px, 74vh, 780px);
+  border-width: 3px;
+}
+
+/* HUD inside the scene */
+.meters.hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  z-index: 5;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.meters.hud .meter-block {
+  background: rgba(10, 8, 18, .88);
+  border: 2px solid #c9a227;
+  padding: 10px 12px;
+  box-shadow: 3px 3px 0 #000;
+}
+.meters.hud .meter-block:nth-child(2) { border-color: #ffb020; }
+.meters.hud .meter-block.small {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 22px;
+  padding: 7px 12px;
+  border: 1px solid #35353d;
+  box-shadow: none;
+  background: rgba(10, 8, 18, .72);
+}
+.meters.hud .meter-label { margin-bottom: 5px; }
+.meters.hud .track { height: 9px; }
+
+/* bigger cast */
+.interviewer-figure .sprite { width: 156px; height: 156px; }
+.candidate .sprite { width: 124px; height: 124px; }
+.desk-scene { width: 390px; height: 240px; bottom: 128px; }
+.desk { width: 340px; height: 136px; }
+.desk-monitor { width: 78px; height: 50px; left: 34px; }
+.desk-top { height: 16px; }
+.desk-front { height: 44px; }
+.interviewer-figure { bottom: 84px; }
+.candidate { bottom: 112px; left: 8%; }
+.plant { bottom: 150px; }
+.scene-floor { height: 160px; }
+
+/* dialogue hugging the bottom of the big scene */
+.dialogue { bottom: 22px; right: 20px; width: min(56%, 600px); }
+.user-dialogue { bottom: 22px; left: 20px; right: auto; width: min(38%, 400px); }
+main { max-width: 1080px; }
+
+/* pokemon-style entrance */
+.hero-sprite { animation: slideInLeft .45s steps(4) both, heroIdle 2.8s steps(2) .45s infinite; }
+.boss-sprite { animation: slideInRight .45s steps(4) both, bossIdle 3.4s steps(2) .45s infinite; }
+@keyframes slideInLeft { from { transform: translateX(-70px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slideInRight { from { transform: translateX(70px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 760px) {
+  .office { height: 620px; }
+  .desk-scene { width: 260px; height: 180px; bottom: 210px; }
+  .desk { width: 230px; height: 96px; }
+  .interviewer-figure .sprite { width: 120px; height: 120px; }
+  .candidate { display: none; }
+  .meters.hud { grid-template-columns: 1fr; }
+  .meters.hud .meter-block:nth-child(2) { display: none; }
+  .dialogue { bottom: 128px; }
+  .user-dialogue { bottom: 12px; }
 }
 
 /* toned down chrome */

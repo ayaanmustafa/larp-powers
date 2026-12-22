@@ -4,6 +4,7 @@ env.allowLocalModels = false;
 
 // Smallest first: this device has no GPU and a weak CPU.
 const MODELS = [
+  { id: "onnx-community/Qwen3.5-0.8B-ONNX", dtype: "q4" },
   { id: "LiquidAI/LFM2.5-230M-ONNX", dtype: "q4" },
   { id: "onnx-community/Qwen3-0.6B-ONNX", dtype: "q4" },
   { id: "onnx-community/Qwen2.5-0.5B-Instruct", dtype: "q4" },
@@ -703,7 +704,7 @@ async function judgeAnswer(text) {
           `Reply format: points|reaction|option number.`,
       },
     ];
-    const out = await withTimeout(gen(messages, { max_new_tokens: 60, do_sample: false }), 15000, "judging too slow");
+    const out = await withTimeout(gen(messages, { max_new_tokens: 40, do_sample: false }), 15000, "judging too slow");
     const t = out?.[0]?.generated_text;
     const raw = Array.isArray(t) ? t[t.length - 1]?.content ?? "" : String(t ?? "");
     const m = raw.match(/(\d{1,2})\s*\|\s*([^|\n]{0,100})\|?\s*(\d)?/);
@@ -771,7 +772,7 @@ async function answer() {
   let points = judge.points;
   const issues = factCheck(text);
   if (issues.length) {
-    points = 0;
+    points = Math.min(points, 3);
     log(`<span class="r">FACT CHECK</span> <span class="dmg">${issues.map(esc).join(" ")}</span>`);
   }
   if (text.split(/\s+/).filter(Boolean).length < 5) points = Math.min(points, 3);
