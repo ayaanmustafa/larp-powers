@@ -89,22 +89,134 @@ const JOBS = [
       "What did you last break ethically?",
     ],
   },
+  {
+    id: "quant", title: "Quant Researcher", blurb: "makes numbers, loses sleep",
+    questions: [
+      "Price a simple option. Talk me through it.",
+      "Your backtest is too good. Why?",
+      "Explain overfitting in finance.",
+      "You're on a losing streak. Stop trading?",
+      "Estimate the market size of umbrellas in India.",
+      "Walk me through a trade you'd actually make.",
+      "Why not just index funds?",
+      "You find a bug in your model at 3pm. Now?",
+      "What's a correlation you don't trust?",
+      "How do you size a position?",
+    ],
+  },
+  {
+    id: "gamedev", title: "Game Developer", blurb: "ships fun, misses sleep",
+    questions: [
+      "You have 24 hours. What do you cut?",
+      "Why is your game fun?",
+      "Show me a bug you fixed.",
+      "How do you scope a game jam?",
+      "What game taught you something?",
+      "Your artist quits. Now?",
+      "Frame budget is gone. Debug it.",
+      "Pitch me your game in one line.",
+      "What's a mechanic you stole well?",
+      "Playtest feedback contradicts you. Now?",
+    ],
+  },
+  {
+    id: "devops", title: "DevOps / SRE", blurb: "keeps prod alive, hates yaml",
+    questions: [
+      "Production is down. First five minutes?",
+      "Explain a deploy pipeline you built.",
+      "Your Kubernetes cluster is on fire.",
+      "How do you run a postmortem?",
+      "What's a security mistake you made?",
+      "Cut cloud costs by half. How?",
+      "On-call is burning people out.",
+      "What do you automate first?",
+      "You pushed a bad config. Now?",
+      "How do you measure reliability?",
+    ],
+  },
 ];
 
 const RESUME_ITEMS = [
-  { id: "degree", label: "CS degree", cost: 20, trust: 10, larp: 6 },
-  { id: "bootcamp", label: "12-week bootcamp", cost: 10, trust: 6, larp: 8 },
-  { id: "internship", label: "Startup internship", cost: 20, trust: 12, larp: 5 },
-  { id: "oss", label: "Open-source commits", cost: 12, trust: 8, larp: 4 },
-  { id: "hackathon", label: "Hackathon winner", cost: 8, trust: 5, larp: 6 },
-  { id: "gpa", label: "9.2 GPA", cost: 8, trust: 6, larp: 2 },
-  { id: "cert", label: "AI certificate", cost: 6, trust: 3, larp: 5 },
-  { id: "club", label: "Coding club lead", cost: 6, trust: 4, larp: 4 },
-  { id: "portfolio", label: "Portfolio website", cost: 5, trust: 4, larp: 2 },
-  { id: "gap", label: "Gap year", cost: 0, trust: -4, larp: 6 },
-  { id: "unrelated", label: "Unrelated major", cost: 4, trust: -2, larp: 8 },
-  { id: "expert", label: "\"Expert\" in 7 languages", cost: 8, trust: 0, larp: 14 },
+  { id: "degree", label: "CS degree", cost: 18, trust: 10, larp: 4, cards: 2, heat: 1 },
+  { id: "internship", label: "Startup internship", cost: 16, trust: 9, larp: 5, cards: 2, heat: 1 },
+  { id: "oss", label: "Open-source commits", cost: 10, trust: 6, larp: 4, cards: 1, heat: 0 },
+  { id: "bootcamp", label: "12-week bootcamp", cost: 8, trust: 4, larp: 8, cards: 1, heat: 2 },
+  { id: "hackathon", label: "Hackathon winner", cost: 6, trust: 3, larp: 7, cards: 1, heat: 2 },
+  { id: "gpa", label: "9.2 GPA", cost: 7, trust: 5, larp: 2, cards: 0, heat: 0 },
+  { id: "cert", label: "AI certificate", cost: 5, trust: 2, larp: 5, cards: 1, heat: 1 },
+  { id: "club", label: "Coding club lead", cost: 5, trust: 3, larp: 4, cards: 0, heat: 0 },
+  { id: "portfolio", label: "Portfolio website", cost: 4, trust: 3, larp: 2, cards: 0, heat: 0 },
+  { id: "gap", label: "Gap year", cost: 0, trust: -3, larp: 10, cards: 0, heat: 0 },
+  { id: "unrelated", label: "Unrelated major", cost: 3, trust: -2, larp: 7, cards: 0, heat: 1 },
+  { id: "expert", label: "\"Expert\" in 7 languages", cost: 6, trust: 0, larp: 14, cards: 0, heat: 3 },
 ];
+
+const EXTRA_QUESTIONS = {
+  swe: [
+    "What's the last thing you broke in prod?",
+    "Explain a system design you admire.",
+    "How do you debug something you can't reproduce?",
+    "When do you write tests?",
+    "What's a code smell you tolerate?",
+    "You get paged twice a night. Now?",
+  ],
+  ml: [
+    "How do you know your model is actually better?",
+    "Explain embeddings to an intern.",
+    "What's a dataset you'd refuse to train on?",
+    "Your model is biased. First step?",
+    "How do you serve a model with a 50ms budget?",
+    "What's a paper you didn't believe?",
+  ],
+  pm: [
+    "What's a product you love and why?",
+    "How do you write a spec?",
+    "Users churn. Diagnose it.",
+    "How do you prioritize two loud customers?",
+    "What's a metric that lies?",
+    "You have no designer. Now what?",
+  ],
+  da: [
+    "What's the last number you didn't trust?",
+    "Explain a window function you use.",
+    "A stakeholder wants a dashboard. Push back how?",
+    "How do you clean 2M rows?",
+    "What's a chart crime you've committed?",
+    "You found an outlier. Now what?",
+  ],
+  sec: [
+    "What's the scariest finding you've had?",
+    "Explain a CVE to a CEO.",
+    "How do you secure a laptop?",
+    "What's security theater you hate?",
+    "You get a phishing report. Steps?",
+    "How do you write a good report?",
+  ],
+  quant: [
+    "What's a risk you got wrong?",
+    "Explain expected value to a friend.",
+    "You have a Sharpe of 5. Believe it?",
+    "How do you handle drawdowns?",
+    "What's a market inefficiency you've seen?",
+    "Python or C++ for a backtest?",
+  ],
+  gamedev: [
+    "What's the first minute of your game like?",
+    "How do you tune difficulty?",
+    "What's a mechanic you cut?",
+    "Optimize a slow level. Where do you look?",
+    "How do you do game feel?",
+    "What's a game you wish you made?",
+  ],
+  devops: [
+    "Explain what happens when I type a URL.",
+    "How do you do zero-downtime deploys?",
+    "What's a weird outage you debugged?",
+    "Terraform or clickops?",
+    "How do you handle secrets?",
+    "What's your pager policy?",
+  ],
+};
 
 const COMMON_QUESTIONS = [
   "Tell me about yourself.",
@@ -127,48 +239,81 @@ const COMMON_QUESTIONS = [
   "How do you decide what to work on?",
   "What's a tool you overuse?",
   "Convince me in one sentence.",
+  "Describe a project you're proud of.",
+  "What do you do when stuck?",
+  "How do you take feedback?",
+  "What's your process for learning?",
+  "Tell me about a teammate you clashed with.",
+  "What's a mistake you repeat?",
+  "How do you handle ambiguity?",
+  "What's a trend you're skeptical of?",
+  "Why now?",
 ];
 
 const JOB_ITEMS = {
   swe: [
-    { id: "swe_pr", label: "Merged PR to a big repo", cost: 12, trust: 8, larp: 5 },
-    { id: "swe_oncall", label: "On-call rotation", cost: 10, trust: 7, larp: 4 },
-    { id: "swe_side", label: "Side project with users", cost: 8, trust: 6, larp: 6 },
-    { id: "swe_prod", label: "Owned a service in prod", cost: 14, trust: 9, larp: 5 },
-    { id: "swe_review", label: "Code review streak", cost: 6, trust: 4, larp: 3 },
-    { id: "swe_oss", label: "Open-source maintainer", cost: 10, trust: 7, larp: 4 },
+    { id: "swe_pr", label: "Merged PR to a big repo", cost: 10, trust: 6, larp: 4, cards: 1, heat: 1 },
+    { id: "swe_oncall", label: "On-call rotation", cost: 9, trust: 5, larp: 5, cards: 1, heat: 1 },
+    { id: "swe_side", label: "Side project with users", cost: 7, trust: 4, larp: 5, cards: 1, heat: 0 },
+    { id: "swe_prod", label: "Owned a service in prod", cost: 13, trust: 8, larp: 4, cards: 2, heat: 2 },
+    { id: "swe_review", label: "Code review streak", cost: 5, trust: 3, larp: 3, cards: 0, heat: 0 },
+    { id: "swe_oss", label: "Open-source maintainer", cost: 9, trust: 6, larp: 4, cards: 1, heat: 0 },
   ],
   ml: [
-    { id: "ml_kaggle", label: "Kaggle medal", cost: 12, trust: 8, larp: 7 },
-    { id: "ml_paper", label: "Workshop paper", cost: 14, trust: 9, larp: 6 },
-    { id: "ml_deploy", label: "Deployed a model", cost: 8, trust: 6, larp: 5 },
-    { id: "ml_ft", label: "Fine-tuned an LLM", cost: 12, trust: 8, larp: 6 },
-    { id: "ml_vector", label: "Vector DB pipeline", cost: 8, trust: 6, larp: 4 },
-    { id: "ml_gpu", label: "GPU budget war story", cost: 6, trust: 4, larp: 5 },
+    { id: "ml_kaggle", label: "Kaggle medal", cost: 10, trust: 6, larp: 6, cards: 1, heat: 1 },
+    { id: "ml_paper", label: "Workshop paper", cost: 14, trust: 9, larp: 4, cards: 2, heat: 2 },
+    { id: "ml_deploy", label: "Deployed a model", cost: 8, trust: 5, larp: 5, cards: 1, heat: 1 },
+    { id: "ml_ft", label: "Fine-tuned an LLM", cost: 11, trust: 7, larp: 6, cards: 1, heat: 2 },
+    { id: "ml_vector", label: "Vector DB pipeline", cost: 7, trust: 4, larp: 4, cards: 1, heat: 0 },
+    { id: "ml_gpu", label: "GPU war story", cost: 5, trust: 2, larp: 6, cards: 0, heat: 1 },
   ],
   pm: [
-    { id: "pm_launch", label: "Shipped a 0→1 feature", cost: 12, trust: 8, larp: 6 },
-    { id: "pm_users", label: "Talked to 100 users", cost: 8, trust: 6, larp: 4 },
-    { id: "pm_metric", label: "Moved a north-star metric", cost: 10, trust: 7, larp: 5 },
-    { id: "pm_killed", label: "Roadmap you killed", cost: 8, trust: 5, larp: 5 },
-    { id: "pm_deck", label: "Executive deck", cost: 6, trust: 4, larp: 6 },
-    { id: "pm_pricing", label: "Pricing experiment", cost: 10, trust: 7, larp: 4 },
+    { id: "pm_launch", label: "Shipped a 0→1 feature", cost: 12, trust: 8, larp: 5, cards: 1, heat: 1 },
+    { id: "pm_users", label: "Talked to 100 users", cost: 8, trust: 5, larp: 5, cards: 1, heat: 0 },
+    { id: "pm_metric", label: "Moved a north-star metric", cost: 11, trust: 7, larp: 4, cards: 1, heat: 1 },
+    { id: "pm_killed", label: "Roadmap you killed", cost: 7, trust: 4, larp: 5, cards: 0, heat: 0 },
+    { id: "pm_deck", label: "Executive deck", cost: 5, trust: 3, larp: 6, cards: 0, heat: 1 },
+    { id: "pm_pricing", label: "Pricing experiment", cost: 9, trust: 6, larp: 4, cards: 1, heat: 1 },
   ],
   da: [
-    { id: "da_sql", label: "Production SQL pipeline", cost: 10, trust: 7, larp: 4 },
-    { id: "da_dash", label: "Dashboard people use", cost: 8, trust: 6, larp: 5 },
-    { id: "da_ab", label: "Ran an A/B test", cost: 12, trust: 8, larp: 5 },
-    { id: "da_forecast", label: "Forecast that was right", cost: 10, trust: 7, larp: 4 },
-    { id: "da_excel", label: "Excel crimes", cost: 4, trust: 2, larp: 6 },
-    { id: "da_clean", label: "Data cleaning war story", cost: 6, trust: 4, larp: 3 },
+    { id: "da_sql", label: "Production SQL pipeline", cost: 8, trust: 5, larp: 4, cards: 1, heat: 0 },
+    { id: "da_dash", label: "Dashboard people use", cost: 7, trust: 4, larp: 5, cards: 1, heat: 0 },
+    { id: "da_ab", label: "Ran an A/B test", cost: 10, trust: 6, larp: 5, cards: 1, heat: 1 },
+    { id: "da_forecast", label: "Forecast that was right", cost: 11, trust: 7, larp: 4, cards: 1, heat: 1 },
+    { id: "da_excel", label: "Excel crimes", cost: 4, trust: 2, larp: 6, cards: 0, heat: 1 },
+    { id: "da_clean", label: "Data cleaning war story", cost: 5, trust: 3, larp: 7, cards: 0, heat: 1 },
   ],
   sec: [
-    { id: "sec_ctf", label: "CTF placement", cost: 12, trust: 8, larp: 6 },
-    { id: "sec_bug", label: "Bug bounty report", cost: 14, trust: 9, larp: 6 },
-    { id: "sec_audit", label: "Security audit", cost: 10, trust: 7, larp: 4 },
-    { id: "sec_threat", label: "Threat model doc", cost: 8, trust: 6, larp: 4 },
-    { id: "sec_ir", label: "Incident response", cost: 12, trust: 8, larp: 5 },
-    { id: "sec_burp", label: "Burp Suite enjoyer", cost: 6, trust: 4, larp: 5 },
+    { id: "sec_ctf", label: "CTF placement", cost: 10, trust: 6, larp: 5, cards: 1, heat: 1 },
+    { id: "sec_bug", label: "Bug bounty report", cost: 13, trust: 9, larp: 4, cards: 1, heat: 2 },
+    { id: "sec_audit", label: "Security audit", cost: 9, trust: 6, larp: 4, cards: 1, heat: 0 },
+    { id: "sec_threat", label: "Threat model doc", cost: 7, trust: 4, larp: 5, cards: 1, heat: 0 },
+    { id: "sec_ir", label: "Incident response", cost: 11, trust: 7, larp: 5, cards: 1, heat: 1 },
+    { id: "sec_burp", label: "Burp Suite enjoyer", cost: 4, trust: 2, larp: 6, cards: 0, heat: 1 },
+  ],
+  quant: [
+    { id: "quant_math", label: "Math olympiad", cost: 12, trust: 8, larp: 4, cards: 1, heat: 1 },
+    { id: "quant_backtest", label: "Backtest that held up", cost: 10, trust: 6, larp: 5, cards: 1, heat: 1 },
+    { id: "quant_bot", label: "Trading bot", cost: 8, trust: 5, larp: 6, cards: 1, heat: 2 },
+    { id: "quant_paper", label: "Research paper", cost: 14, trust: 9, larp: 3, cards: 2, heat: 2 },
+    { id: "quant_cpp", label: "Low-latency C++", cost: 9, trust: 6, larp: 5, cards: 1, heat: 1 },
+    { id: "quant_money", label: "\"I like money\"", cost: 3, trust: 1, larp: 7, cards: 0, heat: 0 },
+  ],
+  gamedev: [
+    { id: "gd_jam", label: "Shipped a jam game", cost: 8, trust: 5, larp: 6, cards: 1, heat: 0 },
+    { id: "gd_steam", label: "Steam release", cost: 14, trust: 9, larp: 4, cards: 2, heat: 2 },
+    { id: "gd_engine", label: "Engine project", cost: 10, trust: 6, larp: 5, cards: 1, heat: 0 },
+    { id: "gd_math", label: "3D math enjoyer", cost: 7, trust: 4, larp: 5, cards: 1, heat: 1 },
+    { id: "gd_art", label: "Pixel art", cost: 5, trust: 3, larp: 5, cards: 0, heat: 0 },
+    { id: "gd_idea", label: "\"I have an idea\"", cost: 2, trust: 1, larp: 8, cards: 0, heat: 0 },
+  ],
+  devops: [
+    { id: "ops_k8s", label: "Kubernetes cluster", cost: 10, trust: 6, larp: 4, cards: 1, heat: 1 },
+    { id: "ops_incident", label: "On-call incident", cost: 11, trust: 7, larp: 5, cards: 1, heat: 1 },
+    { id: "ops_cicd", label: "CI/CD pipeline", cost: 8, trust: 5, larp: 4, cards: 1, heat: 0 },
+    { id: "ops_terraform", label: "Terraform", cost: 7, trust: 4, larp: 4, cards: 1, heat: 0 },
+    { id: "ops_cost", label: "Cut cloud costs", cost: 9, trust: 6, larp: 5, cards: 1, heat: 1 },
+    { id: "ops_local", label: "\"Works on my machine\"", cost: 3, trust: 1, larp: 7, cards: 0, heat: 0 },
   ],
 };
 
@@ -188,6 +333,9 @@ function itemQuestions(item, detail = "") {
     `If I called someone from "${item.label}"${d}, what would they say?`,
     `What did "${item.label}" teach you that a tutorial couldn't?`,
     `Where would you be without "${item.label}" on this resume?`,
+    `What would break first if "${item.label}" were fake?`,
+    `Give me one number from "${item.label}".`,
+    `Who would vouch for "${item.label}"${d}?`,
   ];
 }
 
@@ -247,6 +395,7 @@ const S = {
   details: {},
   items: [],
   trust: 0,
+  cards: 0,
   doubt: 0,
   larp: 50,
   answered: 0,
@@ -410,6 +559,7 @@ function renderItems() {
   const btn = (it) => `<button class="item" data-item="${it.id}">
       <span class="item-label">${esc(it.label)}</span>
       <span class="item-cost">${it.cost === 0 ? "free" : `${it.cost} pts`}</span>
+      <span class="item-stats">T+${it.trust} · L+${it.larp} · C${it.cards} · <b class="heat">H${it.heat}</b></span>
     </button>`;
   const jobExtra = JOB_ITEMS[S.job.id] || [];
   $("items").innerHTML =
@@ -435,7 +585,7 @@ function spent() {
 }
 
 function startingLarp() {
-  const raw = 30 + S.items.reduce((a, i) => a + i.trust + i.larp, 0);
+  const raw = 25 + S.items.reduce((a, i) => a + i.larp, 0);
   return Math.max(25, Math.min(100, raw));
 }
 
@@ -467,7 +617,8 @@ function startInterview() {
   gameEl.classList.remove("hidden");
   logEl.innerHTML = "";
   const trustBonus = S.items.reduce((a, i) => a + i.trust, 0);
-  S.trust = Math.max(0, Math.min(30, trustBonus));
+  S.cards = S.items.reduce((a, i) => a + i.cards, 0);
+  S.trust = Math.max(0, Math.min(40, trustBonus));
   S.larp = startingLarp();
   S.doubt = 0;
   S.answered = 0;
@@ -477,13 +628,14 @@ function startInterview() {
   S.boosters = { smile: true, posture: true, handshake: true };
   S.handshake = false;
   S.content = { boss: { name: "The Interviewer", taunt: "\"So. Tell me about yourself.\"" } };
-  S.bank = [...S.job.questions, ...COMMON_QUESTIONS, ...S.items.flatMap((i) => itemQuestions(i, S.details[i.id]))];
+  $("user-dialogue").classList.add("hidden");
+  S.bank = [...S.job.questions, ...(EXTRA_QUESTIONS[S.job.id] || []), ...COMMON_QUESTIONS, ...S.items.flatMap((i) => itemQuestions(i, S.details[i.id]))];
 
   $("boss-taunt").textContent = S.content.boss.taunt;
   document.querySelectorAll(".booster").forEach((b) => (b.disabled = false));
 
   // Always open with the self-introduction, then draw from the full bank.
-  const introIndex = S.job.questions.length + COMMON_QUESTIONS.indexOf("Tell me about yourself.");
+  const introIndex = S.bank.indexOf("Tell me about yourself.");
   const first = introIndex >= 0 ? introIndex : Math.floor(Math.random() * S.bank.length);
   setQuestion(first);
   renderMeters();
@@ -567,6 +719,38 @@ async function judgeAnswer(text) {
   }
 }
 
+function factCheck(text) {
+  const t = text.toLowerCase();
+  const issues = [];
+
+  const realName = S.persona.name.toLowerCase();
+  const [realFirst, realLast] = realName.split(/\s+/);
+  const nameMatch = t.match(/(?:my name is|i am|i'm)\s+([a-z]+)(?:\s+([a-z]+))?/);
+  if (nameMatch) {
+    const saidFirst = nameMatch[1];
+    const saidLast = nameMatch[2] || "";
+    if (saidFirst !== realFirst || (saidLast && saidLast !== realLast)) {
+      issues.push(`You said your name was "${nameMatch[0].replace(/^(my name is|i am|i'm)\s+/, "")}" but the resume says ${S.persona.name}.`);
+    }
+  }
+
+  for (const it of S.items) {
+    const right = (S.details[it.id] || "").toLowerCase();
+    if (!right) continue;
+    const pool = DETAILS[it.id] || [];
+    const wrong = pool.find((d) => d.toLowerCase() !== right && t.includes(d.toLowerCase()));
+    if (wrong && !t.includes(right)) {
+      issues.push(`Resume says "${it.label}: ${S.details[it.id]}", not "${wrong}".`);
+    }
+  }
+
+  const realCity = S.persona.address.split(",")[0].trim().toLowerCase();
+  const otherCity = CITIES.map((c) => c.split(",")[0].trim().toLowerCase()).find((c) => c !== realCity && t.includes(c));
+  if (otherCity && !t.includes(realCity)) issues.push(`You said ${otherCity} but the resume says ${S.persona.address}.`);
+
+  return issues;
+}
+
 async function answer() {
   if (S.over || S.busy) return;
   const raw = inputEl.value.trim();
@@ -585,6 +769,11 @@ async function answer() {
 
   const judge = await judgeAnswer(text);
   let points = judge.points;
+  const issues = factCheck(text);
+  if (issues.length) {
+    points = 0;
+    log(`<span class="r">FACT CHECK</span> <span class="dmg">${issues.map(esc).join(" ")}</span>`);
+  }
   if (text.split(/\s+/).filter(Boolean).length < 5) points = Math.min(points, 3);
   if (S.handshake) {
     points = Math.min(30, points + 6);
@@ -592,6 +781,8 @@ async function answer() {
   }
 
   log(`<span class="r">YOU &gt;</span> ${esc(text)}`);
+  $("udlg-text").textContent = text;
+  $("user-dialogue").classList.remove("hidden");
   if (rambled) {
     S.trust = Math.max(0, S.trust - 5);
     log(`<span class="r">INTERVIEWER</span> "That was ${words.length} words. My wife is waiting." <span class="dmg">−5 trust</span>`);
@@ -628,7 +819,7 @@ async function answer() {
     thought("bad");
   }
 
-  if (judge.line) log(`<span class="r">INTERVIEWER</span> ${esc(judge.line)}`);
+  if (judge.line && judge.line.length > 4) log(`<span class="r">INTERVIEWER</span> ${esc(judge.line)}`);
   log(`<span class="r">RESULT</span> ${points >= 20 ? "Concrete. The room believes you." : points >= 10 ? "Solid. Nothing to catch." : points >= 1 ? "Smooth. Suspiciously smooth, but it holds." : "Caught. The resume just moved in the interviewer's hands."}`);
 
   renderMeters();
@@ -652,6 +843,7 @@ function nextQuestion() {
   S.pendingNext = null;
   nextBtn.classList.add("hidden");
   if (idx === undefined) return finish("rejected");
+  $("user-dialogue").classList.add("hidden");
   setQuestion(idx);
   S.busy = false;
   inputEl.disabled = false;
@@ -729,22 +921,38 @@ $("back").addEventListener("click", () => {
   builderEl.classList.add("hidden");
   startEl.classList.remove("hidden");
 });
+const NAMES = ["Ayaan Mustafa", "Riya Sharma", "Dev Patel", "Meera Iyer", "Kabir Singh", "Ananya Rao", "Nikhil Verma", "Sara Khan"];
+const CITIES = ["Bengaluru, India", "Hyderabad, India", "Pune, India", "Delhi, India", "Mumbai, India", "Chennai, India"];
+const STREETS = ["MG Road", "12th Main, Indiranagar", "Banjara Hills", "Koregaon Park", "Hauz Khas", "Bandra West"];
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function randomPersona() {
+  const name = pick(NAMES);
+  const slug = name.toLowerCase().replace(/[^a-z]+/g, ".");
+  return {
+    name: name.toUpperCase(),
+    address: `${pick(STREETS)}, ${pick(CITIES)}`,
+    email: `${slug}@example.com`,
+    phone: `+91 9${Math.floor(100000000 + Math.random() * 899999999)}`,
+  };
+}
+
 function prepareInterview() {
   S.details = {};
   S.items.forEach((it) => (S.details[it.id] = makeDetail(it)));
-  S.persona = {
-    name: "AYAAN MUSTAFA",
-    address: "Bengaluru, India",
-    email: "ayaan.mustafa@example.com",
-    phone: "+91 98765 43210",
-  };
+  S.persona = randomPersona();
 
   builderEl.classList.add("hidden");
   $("preview").classList.remove("hidden");
 
   const p = S.persona;
-  $("rs-name").textContent = p.name;
-  $("rs-contact").textContent = `${p.address} · ${p.email} · ${p.phone}`;
+  $("rs-name").value = p.name;
+  $("rs-address").value = p.address;
+  $("rs-email").value = p.email;
+  $("rs-phone").value = p.phone;
   $("rs-summary").textContent = `${S.job.title} candidate. ${S.items.length} claims on the record. All of them defensible, allegedly.`;
 
   const edu = S.items.filter((i) => ["degree", "bootcamp", "gpa", "unrelated"].includes(i.id));
