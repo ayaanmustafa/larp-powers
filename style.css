@@ -869,9 +869,9 @@ main { max-width: 1080px; }
 
 /* ---------- proportion + grounding pass ---------- */
 
-.office { height: clamp(440px, 60vh, 620px); }
+.office { height: clamp(540px, 72vh, 760px); }
 
-.desk-scene { width: 350px; height: 220px; bottom: 168px; }
+.desk-scene { width: 350px; height: 220px; bottom: 150px; }
 .desk { width: 306px; height: 124px; }
 .desk-top { height: 18px; background: #5a3f2c; border-color: #2a1d13; }
 .desk-front {
@@ -889,7 +889,7 @@ main { max-width: 1080px; }
 .interviewer-figure .sprite { width: 136px; height: 136px; }
 .interviewer-figure { bottom: 96px; }
 
-.candidate { bottom: 168px; left: 9%; }
+.candidate { bottom: 150px; left: 9%; }
 .candidate .sprite { width: 104px; height: 104px; }
 
 .hero-fighter, .boss-fighter, .candidate { position: absolute; }
