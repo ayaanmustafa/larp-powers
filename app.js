@@ -11,6 +11,7 @@ const MODELS = [
 
 const MAX_Q = 5;
 const BUDGET = 50;
+const WORD_LIMIT = 25;
 
 const JOBS = [
   {
@@ -128,19 +129,41 @@ const COMMON_QUESTIONS = [
   "Convince me in one sentence.",
 ];
 
-function itemQuestions(item) {
+function itemQuestions(item, detail = "") {
+  const d = detail ? ` at ${detail}` : "";
   return [
-    `Your resume says "${item.label}". Walk me through it.`,
-    `What's the hardest part of "${item.label}" you actually did?`,
-    `If I called someone from "${item.label}", what would they say?`,
+    `Your resume says "${item.label}"${d}. Walk me through it.`,
+    `What's the hardest part of "${item.label}"${d} you actually did?`,
+    `If I called someone from "${item.label}"${d}, what would they say?`,
     `What did "${item.label}" teach you that a tutorial couldn't?`,
     `Where would you be without "${item.label}" on this resume?`,
   ];
 }
 
+const DETAILS = {
+  hackathon: ["AWS GenAI Hackathon", "PayPal Blockchain Challenge", "Google Cloud Sprint", "ETHIndia"],
+  internship: ["PayPal", "AWS", "a fintech startup", "Zoho"],
+  oss: ["a Rust CLI", "a PyTorch library", "an LLM eval toolkit"],
+  degree: ["B.Tech CS", "B.Sc Data Science", "BCA"],
+  bootcamp: ["a 12-week cohort", "an online bootcamp"],
+  gpa: ["in a tier-3 college", "first in your branch"],
+  cert: ["an AWS certificate", "a DeepLearning.AI specialisation"],
+  club: ["the coding club", "the robotics club"],
+  portfolio: ["a Next.js site", "a GitHub Pages site"],
+  expert: ["but only in Python", "by your own definition"],
+  gap: ["one year", "two years"],
+  unrelated: ["Mechanical Engineering", "Economics"],
+};
+
+function makeDetail(item) {
+  const pool = DETAILS[item.id] || ["a small team", "a class project", "an open-source tool", "a weekend build"];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 const S = {
   job: null,
   bank: [],
+  details: {},
   items: [],
   trust: 0,
   doubt: 0,
@@ -167,6 +190,7 @@ const statusText = $("status-text");
 const barFill = $("bar-fill");
 const errorEl = $("error");
 const logEl = $("log");
+const nextBtn = $("next-btn");
 
 let generator = null;
 let loadingPromise = null;
@@ -197,7 +221,11 @@ async function loadModel() {
 
   loadingPromise = (async () => {
     let lastErr = null;
-    for (const m of MODELS) {
+    const override = new URLSearchParams(location.search).get("model");
+    const models = override
+      ? [{ id: "onnx-community/Qwen3-0.6B-ONNX", dtype: "q4" }, ...MODELS]
+      : MODELS;
+    for (const m of models) {
       const webgpu = !!navigator.gpu;
       const opts = {
         dtype: m.dtype,
@@ -353,12 +381,10 @@ function startInterview() {
   S.boosters = { smile: true, posture: true, handshake: true };
   S.handshake = false;
   S.content = { boss: { name: "The Interviewer", taunt: "\"So. Tell me about yourself.\"" } };
-  S.bank = [...S.job.questions, ...COMMON_QUESTIONS, ...S.items.flatMap(itemQuestions)];
+  S.bank = [...S.job.questions, ...COMMON_QUESTIONS, ...S.items.flatMap((i) => itemQuestions(i, S.details[i.id]))];
 
   $("boss-taunt").textContent = S.content.boss.taunt;
-  $("boss-sprite-name").textContent = S.job.title.toUpperCase().slice(0, 16);
   document.querySelectorAll(".booster").forEach((b) => (b.disabled = false));
-  $("thought").classList.add("hidden");
 
   const first = Math.floor(Math.random() * S.bank.length);
   setQuestion(first);
@@ -367,15 +393,21 @@ function startInterview() {
   inputEl.disabled = false;
   inputEl.focus();
   gameEl.scrollIntoView({ behavior: "smooth", block: "start" });
-  log(`<span class="r">INTERVIEWER</span> ${esc(S.content.boss.taunt)} Answer like you belong here.`);
+  log(`<span class="r">INTERVIEWER</span> ${esc(S.content.boss.taunt)} Answer like you belong here. His wife has called twice, so keep it under ${WORD_LIMIT} words.`);
 }
 
 function setQuestion(index) {
   S.current = index;
   S.asked.push(index);
   $("round-num").textContent = String(S.answered + 1);
-  $("challenge-text").textContent = S.bank[index];
   $("round-val").textContent = `${S.answered + 1} / ${MAX_Q}`;
+  nextBtn.classList.add("hidden");
+  say("THE INTERVIEWER", S.bank[index]);
+}
+
+function say(name, text) {
+  $("dlg-name").textContent = name;
+  $("dlg-text").textContent = text;
 }
 
 function renderMeters() {
@@ -393,20 +425,16 @@ const THOUGHTS = {
 };
 
 function thought(kind, custom = null) {
-  const box = $("thought");
   const pool = THOUGHTS[kind] || THOUGHTS.neutral;
-  $("thought-text").textContent = custom || pool[Math.floor(Math.random() * pool.length)];
-  box.classList.remove("hidden");
-  box.classList.remove("pop");
-  void box.offsetWidth;
-  box.classList.add("pop");
+  say("THE INTERVIEWER", custom || pool[Math.floor(Math.random() * pool.length)]);
+  retrigger($("dialogue"), "pop", 260);
 }
 
 async function judgeAnswer(text) {
   try {
     showStatus("the interviewer is thinking…", 90);
     const gen = await withTimeout(loadModel(), 30000, "model load too slow");
-    const resume = S.items.map((i) => i.label).join(", ") || "empty resume";
+    const resume = S.items.map((i) => `${i.label}${S.details[i.id] ? ` (${S.details[i.id]})` : ""}`).join(", ") || "empty resume";
     const candidates = S.bank
       .map((q, i) => ({ q, i }))
       .filter((x) => !S.asked.includes(x.i))
@@ -444,11 +472,14 @@ async function judgeAnswer(text) {
 
 async function answer() {
   if (S.over || S.busy) return;
-  const text = inputEl.value.trim();
-  if (!text) {
+  const raw = inputEl.value.trim();
+  if (!raw) {
     inputEl.focus();
     return;
   }
+  const words = raw.split(/\s+/).filter(Boolean);
+  const rambled = words.length > WORD_LIMIT;
+  const text = rambled ? words.slice(0, WORD_LIMIT).join(" ") : raw;
 
   S.busy = true;
   inputEl.value = "";
@@ -463,6 +494,10 @@ async function answer() {
   }
 
   log(`<span class="r">YOU &gt;</span> ${esc(text)}`);
+  if (rambled) {
+    S.trust = Math.max(0, S.trust - 5);
+    log(`<span class="r">INTERVIEWER</span> "That was ${words.length} words. My wife is waiting." <span class="dmg">−5 trust</span>`);
+  }
 
   const resumeHit = S.items.some((i) => text.toLowerCase().includes(i.label.toLowerCase().split(" ")[0]));
   const bonus = resumeHit ? 4 : 0;
@@ -508,9 +543,16 @@ async function answer() {
   if (S.answered >= MAX_Q) return finish("rejected");
 
   const remaining = S.bank.map((q, i) => i).filter((i) => !S.asked.includes(i));
-  const next = judge.pick !== undefined && remaining.includes(judge.pick) ? judge.pick : remaining[Math.floor(Math.random() * remaining.length)];
-  setQuestion(next);
+  S.pendingNext = judge.pick !== undefined && remaining.includes(judge.pick) ? judge.pick : remaining[Math.floor(Math.random() * remaining.length)];
+  nextBtn.classList.remove("hidden");
+}
 
+function nextQuestion() {
+  if (S.pendingNext === undefined || S.pendingNext === null || S.over) return;
+  const idx = S.pendingNext;
+  S.pendingNext = null;
+  nextBtn.classList.add("hidden");
+  setQuestion(idx);
   S.busy = false;
   inputEl.disabled = false;
   playBtn.disabled = false;
@@ -587,9 +629,32 @@ $("back").addEventListener("click", () => {
   builderEl.classList.add("hidden");
   startEl.classList.remove("hidden");
 });
-$("start-interview").addEventListener("click", startInterview);
+function prepareInterview() {
+  S.details = {};
+  S.items.forEach((it) => (S.details[it.id] = makeDetail(it)));
+  builderEl.classList.add("hidden");
+  $("preview").classList.remove("hidden");
+  $("preview-title").textContent = S.job.title;
+  $("preview-list").innerHTML = S.items
+    .map((it) => `<li><b>${esc(it.label)}</b> <span class="dim">· ${esc(S.details[it.id])}</span></li>`)
+    .join("");
+  $("preview").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("start-interview").addEventListener("click", prepareInterview);
+$("enter-room").addEventListener("click", () => {
+  $("preview").classList.add("hidden");
+  startInterview();
+});
 playBtn.addEventListener("click", answer);
+nextBtn.addEventListener("click", nextQuestion);
 inputEl.addEventListener("keydown", (e) => e.key === "Enter" && answer());
+inputEl.addEventListener("input", () => {
+  const n = inputEl.value.trim().split(/\s+/).filter(Boolean).length;
+  const el = $("word-count");
+  el.textContent = `${n} / ${WORD_LIMIT} words`;
+  el.classList.toggle("over", n > WORD_LIMIT);
+});
 document.querySelectorAll(".booster").forEach((b) => b.addEventListener("click", () => useBooster(b.dataset.boost)));
 $("again").addEventListener("click", () => {
   endEl.classList.add("hidden");

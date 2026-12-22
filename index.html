@@ -47,9 +47,65 @@
       <button id="start-interview" class="btn" disabled>Start interview</button>
     </section>
 
+    <section id="preview" class="builder hidden">
+      <div class="kicker">your resume · memorize it</div>
+      <div id="preview-title" class="power-name">Software Engineer</div>
+      <p class="hint">Some details were filled in for you. The interviewer will ask about them. Forgetting your own resume is the fastest way to get caught.</p>
+      <div class="built">
+        <ul id="preview-list" class="resume-list"></ul>
+      </div>
+      <button id="enter-room" class="btn">Enter the room</button>
+    </section>
+
     <section id="game" class="game hidden">
-      <div class="arena interview-arena" id="arena">
-        <div class="fighter hero-fighter">
+      <div class="office" id="arena">
+        <div class="office-window">
+          <div class="skyline">
+            <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i><i class="b b5"></i><i class="b b6"></i><i class="b b7"></i><i class="b b8"></i>
+            <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i>
+          </div>
+        </div>
+        <div class="lamp l1"></div>
+        <div class="lamp l2"></div>
+        <div class="plant pl1"></div>
+        <div class="plant pl2"></div>
+
+        <div class="scene-floor"></div>
+
+        <div class="desk-scene">
+          <div class="interviewer-figure">
+            <svg class="sprite boss-sprite" id="boss-sprite" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="the interviewer">
+              <rect class="horn" x="1" y="0" width="3" height="1" fill="#ff6b5e"/>
+              <rect class="horn" x="2" y="1" width="2" height="3" fill="#ff6b5e"/>
+              <rect class="horn" x="12" y="0" width="3" height="1" fill="#ff6b5e"/>
+              <rect class="horn" x="12" y="1" width="2" height="3" fill="#ff6b5e"/>
+              <rect x="4" y="2" width="8" height="1" fill="#b9b9b3"/>
+              <rect x="4" y="3" width="1" height="2" fill="#b9b9b3"/>
+              <rect x="11" y="3" width="1" height="2" fill="#b9b9b3"/>
+              <rect x="5" y="3" width="6" height="5" fill="#d9a879"/>
+              <rect x="5" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect x="7" y="4" width="2" height="1" fill="#7aa2ff"/>
+              <rect x="5" y="5" width="2" height="1" fill="#7aa2ff"/>
+              <rect x="9" y="5" width="2" height="1" fill="#7aa2ff"/>
+              <rect x="7" y="6" width="2" height="1" fill="#7a2b24"/>
+              <rect x="3" y="8" width="10" height="5" fill="#2a2a30"/>
+              <rect x="7" y="8" width="2" height="5" fill="#ecece7"/>
+              <rect x="7" y="9" width="2" height="2" fill="#ff6b5e"/>
+              <rect x="2" y="9" width="1" height="4" fill="#2a2a30"/>
+              <rect x="13" y="9" width="1" height="4" fill="#2a2a30"/>
+            </svg>
+          </div>
+          <div class="desk">
+            <div class="desk-monitor"></div>
+            <div class="desk-paper p1"></div>
+            <div class="desk-paper p2"></div>
+            <div class="desk-top"></div>
+            <div class="desk-front"></div>
+          </div>
+        </div>
+
+        <div class="fighter hero-fighter candidate">
           <svg class="sprite hero-sprite" id="hero-sprite" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="you, the candidate">
             <rect x="4" y="0" width="8" height="1" fill="#2b2118"/>
             <rect x="3" y="1" width="10" height="1" fill="#2b2118"/>
@@ -67,44 +123,37 @@
             <rect x="4" y="14" width="3" height="2" fill="#ecece7"/>
             <rect x="9" y="14" width="3" height="2" fill="#ecece7"/>
           </svg>
-          <div class="fighter-name">YOU · CANDIDATE</div>
         </div>
 
-        <div class="desk" aria-hidden="true">
-          <div class="desk-monitor"></div>
-          <div class="desk-paper p1"></div>
-          <div class="desk-paper p2"></div>
-          <div class="desk-top"></div>
-          <div class="desk-front"></div>
-        </div>
-
-        <div class="fighter boss-fighter">
-          <svg class="sprite boss-sprite" id="boss-sprite" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="the interviewer">
-            <rect class="horn" x="1" y="0" width="3" height="1" fill="#ff6b5e"/>
-            <rect class="horn" x="2" y="1" width="2" height="3" fill="#ff6b5e"/>
-            <rect class="horn" x="12" y="0" width="3" height="1" fill="#ff6b5e"/>
-            <rect class="horn" x="12" y="1" width="2" height="3" fill="#ff6b5e"/>
-            <rect x="4" y="2" width="8" height="1" fill="#b9b9b3"/>
-            <rect x="4" y="3" width="1" height="2" fill="#b9b9b3"/>
-            <rect x="11" y="3" width="1" height="2" fill="#b9b9b3"/>
-            <rect x="5" y="3" width="6" height="5" fill="#d9a879"/>
-            <rect x="5" y="4" width="2" height="1" fill="#1b1b1f"/>
-            <rect x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
-            <rect x="7" y="4" width="2" height="1" fill="#7aa2ff"/>
-            <rect x="5" y="5" width="2" height="1" fill="#7aa2ff"/>
-            <rect x="9" y="5" width="2" height="1" fill="#7aa2ff"/>
-            <rect x="7" y="6" width="2" height="1" fill="#7a2b24"/>
-            <rect x="3" y="8" width="10" height="5" fill="#2a2a30"/>
-            <rect x="7" y="8" width="2" height="5" fill="#ecece7"/>
-            <rect x="7" y="9" width="2" height="2" fill="#ff6b5e"/>
-            <rect x="2" y="9" width="1" height="4" fill="#2a2a30"/>
-            <rect x="13" y="9" width="1" height="4" fill="#2a2a30"/>
-          </svg>
-          <div class="fighter-name" id="boss-sprite-name">THE INTERVIEWER</div>
-        </div>
-
-        <div id="thought" class="thought hidden"><span id="thought-text">Interviewer is convinced.</span></div>
         <div id="float-layer" class="float-layer"></div>
+
+        <div id="dialogue" class="dialogue">
+          <div class="dlg-portrait" aria-hidden="true">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+              <rect x="1" y="0" width="3" height="1" fill="#ff6b5e"/>
+              <rect x="2" y="1" width="2" height="3" fill="#ff6b5e"/>
+              <rect x="12" y="0" width="3" height="1" fill="#ff6b5e"/>
+              <rect x="12" y="1" width="2" height="3" fill="#ff6b5e"/>
+              <rect x="4" y="2" width="8" height="1" fill="#b9b9b3"/>
+              <rect x="5" y="3" width="6" height="5" fill="#d9a879"/>
+              <rect x="5" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect x="7" y="4" width="2" height="1" fill="#7aa2ff"/>
+              <rect x="5" y="5" width="2" height="1" fill="#7aa2ff"/>
+              <rect x="9" y="5" width="2" height="1" fill="#7aa2ff"/>
+              <rect x="7" y="6" width="2" height="1" fill="#7a2b24"/>
+              <rect x="3" y="8" width="10" height="5" fill="#2a2a30"/>
+              <rect x="7" y="8" width="2" height="5" fill="#ecece7"/>
+              <rect x="7" y="9" width="2" height="2" fill="#ff6b5e"/>
+            </svg>
+          </div>
+          <div class="dlg-body">
+            <div class="dlg-name" id="dlg-name">THE INTERVIEWER</div>
+            <div class="dlg-text" id="dlg-text">So. Tell me about yourself.</div>
+          </div>
+          <button id="next-btn" class="next-btn hidden">Next ▸</button>
+        </div>
+        <div id="boss-taunt" class="hidden"></div>
       </div>
 
       <div class="meters">
@@ -120,16 +169,6 @@
           <div class="meter-label"><span>QUESTION</span><span id="round-val">1 / 5</span></div>
           <div class="meter-label"><span>DOUBT</span><span id="suspicion" class="pips">○ ○ ○</span></div>
         </div>
-      </div>
-
-      <div class="boss-line">
-        <div class="who">INTERVIEWER</div>
-        <div id="boss-taunt" class="taunt">"So. Tell me about yourself."</div>
-      </div>
-
-      <div class="challenge">
-        <div class="kicker">question <span id="round-num">1</span></div>
-        <p id="challenge-text">Walk me through a project you shipped end to end.</p>
       </div>
 
       <div class="boosters">
@@ -151,6 +190,7 @@
         <input id="intent" type="text" maxlength="180" placeholder="Answer in one or two lines…" autocomplete="off" spellcheck="false" />
         <button id="play" class="btn" disabled>Answer</button>
       </div>
+      <div class="hint"><span id="word-count">0 / 25 words</span> · his wife has called twice, he is going home at 6</div>
 
       <div id="log" class="log"></div>
     </section>
