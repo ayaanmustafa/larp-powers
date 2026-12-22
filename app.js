@@ -1,9 +1,14 @@
-import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 
 env.allowLocalModels = false;
 
-// Swap this constant to trade load time for model quality.
-const MODEL = "onnx-community/Qwen2.5-0.5B-Instruct";
+// Smallest first: this device has no GPU and a weak CPU.
+// The loader walks the chain and keeps the first model that actually loads.
+const MODELS = [
+  { id: "LiquidAI/LFM2.5-230M-ONNX", dtype: "q4" },
+  { id: "onnx-community/Qwen3-0.6B-ONNX", dtype: "q4" },
+  { id: "onnx-community/Qwen2.5-0.5B-Instruct", dtype: "q4" },
+];
 
 const $ = (id) => document.getElementById(id);
 const startEl = $("start");
@@ -28,6 +33,7 @@ const S = {
   reveal: 0,
   totalDamage: 0,
   over: false,
+  busy: false,
   content: null,
 };
 
@@ -59,24 +65,28 @@ async function loadModel() {
   if (loadingPromise) return loadingPromise;
 
   loadingPromise = (async () => {
-    const webgpu = !!navigator.gpu;
-    const opts = {
-      dtype: webgpu ? "q4f16" : "q4",
-      device: webgpu ? "webgpu" : "wasm",
-      progress_callback: (p) => {
-        if (p.status === "progress_total") showStatus(`downloading model · ${p.file || ""}`, p.progress ?? 0);
-        else if (p.status === "ready") showStatus("model ready", 100);
-      },
-    };
-    try {
-      generator = await pipeline("text-generation", MODEL, opts);
-    } catch (e) {
-      if (opts.device === "webgpu") {
-        showStatus("WebGPU failed, falling back to CPU…", 40);
-        generator = await pipeline("text-generation", MODEL, { ...opts, device: "wasm", dtype: "q4" });
-      } else throw e;
+    let lastErr = null;
+    for (const m of MODELS) {
+      const webgpu = !!navigator.gpu;
+      const opts = {
+        dtype: m.dtype,
+        device: webgpu ? "webgpu" : "wasm",
+        progress_callback: (p) => {
+          if (p.status === "progress_total") showStatus(`loading ${m.id.split("/")[1]} · ${p.file || ""}`, p.progress ?? 0);
+          else if (p.status === "ready") showStatus(`${m.id.split("/")[1]} ready`, 100);
+        },
+      };
+      try {
+        generator = await pipeline("text-generation", m.id, opts);
+        console.log("LARP POWERS model:", m.id, opts.device);
+        return generator;
+      } catch (e) {
+        lastErr = e;
+        console.warn("model failed, trying next:", m.id, e?.message || e);
+        showStatus(`model failed, trying next small one…`, 5);
+      }
     }
-    return generator;
+    throw lastErr || new Error("no model could load");
   })();
 
   try {
@@ -254,6 +264,10 @@ function renderRound() {
   renderMeters();
 }
 
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function log(text) {
   const div = document.createElement("div");
   div.className = "entry";
@@ -262,14 +276,57 @@ function log(text) {
   logEl.scrollTop = logEl.scrollHeight;
 }
 
+/* ---------- AI adjudication ---------- */
+
+// The model rates how concrete your described move is: 0 = pure vibes, 3 = you actually built something.
+// Its rating changes the numbers, so gameplay is not fully deterministic.
+async function rateIntent(act) {
+  const intent = $("intent").value.trim();
+  if (!intent) return { rating: 0, line: "" };
+
+  try {
+    showStatus("the Game Master is judging your move…", 90);
+    const gen = await withTimeout(loadModel(), 30000, "model load too slow");
+    const messages = [
+      {
+        role: "system",
+        content:
+          "You judge how concrete a player's move is in a game about faking versus building. Reply with exactly one digit 0-3, then a pipe, then one short line. Example: 2|You named the real API.",
+      },
+      {
+        role: "user",
+        content:
+          `Power: ${S.content.power.name} (${S.content.power.quirk}). Boss: ${S.content.boss.name}. Round ${S.round}. Action type: ${act}. Player says: "${intent}".\n` +
+          `Rate 0 = pure vibes, 1 = vague claim, 2 = specific, 3 = concrete and build-like.`,
+      },
+    ];
+    const out = await withTimeout(gen(messages, { max_new_tokens: 40, do_sample: false }), 15000, "judging too slow");
+    const text = out?.[0]?.generated_text;
+    const raw = Array.isArray(text) ? text[text.length - 1]?.content ?? "" : String(text ?? "");
+    const m = raw.match(/([0-3])\s*\|?\s*([^\n]{0,120})/);
+    return { rating: m ? Number(m[1]) : 0, line: (m?.[2] || "").trim() };
+  } catch (e) {
+    console.warn("judge failed", e);
+    const words = intent.split(/\s+/).filter(Boolean).length;
+    return { rating: Math.min(3, Math.floor(words / 5)), line: "" };
+  } finally {
+    hideStatus();
+  }
+}
+
 /* ---------- game engine ---------- */
 
-function takeAction(act) {
-  if (S.over) return;
+async function takeAction(act) {
+  if (S.over || S.busy) return;
+  S.busy = true;
+  document.querySelectorAll(".action").forEach((b) => (b.disabled = true));
   const r = S.round;
+  const judge = await rateIntent(act);
+  const bonus = judge.rating;
+  if (judge.line) log(`<span class="r">GM</span> ${esc(judge.line)}`);
 
   if (act === "larp") {
-    const gain = Math.min(25, 100 - S.larp);
+    const gain = Math.min(25 + bonus * 3, 100 - S.larp);
     S.larp += gain;
     S.suspicion = Math.min(3, S.suspicion + 1);
     retrigger($("hero-sprite"), "charge", 550);
@@ -278,7 +335,7 @@ function takeAction(act) {
     log(`<span class="r">R${r}</span> You LARP hard. <span class="gain">+${gain} LARP</span>. Suspicion rises. The story gets better. The code does not.`);
   } else if (act === "prove") {
     const spent = Math.min(S.larp, 50);
-    const dmg = spent + S.reveal * 15;
+    const dmg = spent + S.reveal * 15 + bonus * 5;
     S.larp -= spent;
     S.bossHp -= dmg;
     S.totalDamage += dmg;
@@ -291,7 +348,7 @@ function takeAction(act) {
   } else {
     S.larp = Math.max(0, S.larp - 15);
     S.reveal += 1;
-    S.suspicion = Math.max(0, S.suspicion - 1);
+    S.suspicion = Math.max(0, S.suspicion - (bonus >= 2 ? 2 : 1));
     retrigger($("hero-sprite"), "pivot", 500);
     spawnFloat("PIVOT", "good", "16%");
     log(`<span class="r">R${r}</span> You pivot. <span class="good">−15 LARP</span>, suspicion drops, next PROVE hits <span class="dmg">+15</span>.`);
@@ -305,6 +362,8 @@ function takeAction(act) {
 
   S.round += 1;
   renderRound();
+  S.busy = false;
+  document.querySelectorAll(".action").forEach((b) => (b.disabled = false));
 }
 
 function rankFor(state) {

@@ -381,7 +381,6 @@ body::after {
 }
 
 /* ---------- readability + cast pass ---------- */
-
 h1 {
   font-family: var(--sans);
   font-size: clamp(34px, 6.2vw, 56px);
@@ -430,4 +429,19 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
   .boss-sprite { width: 100px; height: 100px; }
   .arena { min-height: 150px; padding: 16px 14px 10px; }
 }
+
+.intent-row { margin-top: 2px; }
+#intent {
+  width: 100%;
+  background: #0c0c0e;
+  border: 2px solid #35353d;
+  color: var(--text);
+  padding: 12px 13px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  outline: none;
+}
+#intent:focus { border-color: var(--good); }
+#intent::placeholder { color: #55555a; }
+.action:disabled { opacity: .35; }
 
