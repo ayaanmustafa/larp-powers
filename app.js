@@ -3,39 +3,147 @@ import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transfo
 env.allowLocalModels = false;
 
 // Smallest first: this device has no GPU and a weak CPU.
-// The loader walks the chain and keeps the first model that actually loads.
 const MODELS = [
   { id: "LiquidAI/LFM2.5-230M-ONNX", dtype: "q4" },
   { id: "onnx-community/Qwen3-0.6B-ONNX", dtype: "q4" },
   { id: "onnx-community/Qwen2.5-0.5B-Instruct", dtype: "q4" },
 ];
 
+const MAX_Q = 5;
+const BUDGET = 50;
+
+const JOBS = [
+  {
+    id: "swe", title: "Software Engineer", blurb: "ships features, breaks prod",
+    questions: [
+      "Walk me through a project you shipped end to end.",
+      "A production bug slips through. What do you do?",
+      "You disagree with a senior engineer's design. Now what?",
+      "Tell me about a time you learned a stack in a week.",
+      "Why hire you over someone with a CS degree?",
+      "Your deploy breaks at 2am. First five minutes?",
+      "How do you review someone else's code?",
+      "What's a technical decision you regret?",
+      "How do you estimate a task you've never done?",
+      "You inherit a 10-year-old codebase. Week one?",
+    ],
+  },
+  {
+    id: "ml", title: "ML Engineer", blurb: "trains models, blames data",
+    questions: [
+      "Explain a model you trained and what it actually did.",
+      "Your accuracy is 99% and the demo fails. Why?",
+      "How do you detect data leakage?",
+      "You have one GPU and three ideas. Pick one.",
+      "Explain overfitting to a product manager.",
+      "A metric improves but users complain. Now?",
+      "How do you build an eval set with no labels?",
+      "Your training loss won't go down. Debug it.",
+      "When would you not use an LLM?",
+      "What did your last experiment falsify?",
+    ],
+  },
+  {
+    id: "pm", title: "Product Manager", blurb: "owns the roadmap, dodges blame",
+    questions: [
+      "Pitch a feature you'd delete.",
+      "Engineers say your timeline is impossible.",
+      "How do you decide what not to build?",
+      "Users ask for a dashboard. What do you ask back?",
+      "Your launch fails. What's the retro?",
+      "How do you measure success for a search feature?",
+      "A competitor ships your roadmap. Now?",
+      "How do you say no to a founder?",
+      "Describe a decision you made with no data.",
+      "Who is your user, specifically?",
+    ],
+  },
+  {
+    id: "da", title: "Data Analyst", blurb: "finds the number, loses the plot",
+    questions: [
+      "A dashboard shows a 30% drop. Investigate.",
+      "Explain a SQL join mistake you've made.",
+      "A stakeholder wants one number. It's ambiguous.",
+      "How do you spot a misleading chart?",
+      "You have 40 columns and 3 days. Scope it.",
+      "What's a metric you'd kill?",
+      "Explain a p-value to a manager.",
+      "Data contradicts the exec's story. Now?",
+      "How do you validate a pipeline?",
+      "A number changed after you reported it. What do you do?",
+    ],
+  },
+  {
+    id: "sec", title: "Cybersecurity Analyst", blurb: "breaks in, writes a report",
+    questions: [
+      "Walk me through a threat model.",
+      "A dependency has a critical CVE. First hour?",
+      "Explain XSS to a junior.",
+      "You suspect an insider. Process?",
+      "How do you prioritize 500 findings?",
+      "What's a false positive you chased?",
+      "Design auth for a small startup.",
+      "A dev disables the firewall. Now?",
+      "How do you test an API you don't own?",
+      "What did you last break ethically?",
+    ],
+  },
+];
+
+const RESUME_ITEMS = [
+  { id: "degree", label: "CS degree", cost: 20, trust: 10, larp: 6 },
+  { id: "bootcamp", label: "12-week bootcamp", cost: 10, trust: 6, larp: 8 },
+  { id: "internship", label: "Startup internship", cost: 20, trust: 12, larp: 5 },
+  { id: "oss", label: "Open-source commits", cost: 12, trust: 8, larp: 4 },
+  { id: "hackathon", label: "Hackathon winner", cost: 8, trust: 5, larp: 6 },
+  { id: "gpa", label: "9.2 GPA", cost: 8, trust: 6, larp: 2 },
+  { id: "cert", label: "AI certificate", cost: 6, trust: 3, larp: 5 },
+  { id: "club", label: "Coding club lead", cost: 6, trust: 4, larp: 4 },
+  { id: "portfolio", label: "Portfolio website", cost: 5, trust: 4, larp: 2 },
+  { id: "gap", label: "Gap year", cost: 0, trust: -4, larp: 6 },
+  { id: "unrelated", label: "Unrelated major", cost: 4, trust: -2, larp: 8 },
+  { id: "expert", label: "\"Expert\" in 7 languages", cost: 8, trust: 0, larp: 14 },
+];
+
+function itemQuestions(item) {
+  return [
+    `Your resume says "${item.label}". Walk me through it.`,
+    `What's the hardest part of "${item.label}" you actually did?`,
+    `If I called someone from "${item.label}", what would they say?`,
+    `What did "${item.label}" teach you that a tutorial couldn't?`,
+    `Where would you be without "${item.label}" on this resume?`,
+  ];
+}
+
+const S = {
+  job: null,
+  bank: [],
+  items: [],
+  trust: 0,
+  doubt: 0,
+  larp: 50,
+  answered: 0,
+  asked: [],
+  current: 0,
+  over: false,
+  busy: false,
+  boosters: { smile: true, posture: true, handshake: true },
+  handshake: false,
+  content: null,
+};
+
 const $ = (id) => document.getElementById(id);
 const startEl = $("start");
+const builderEl = $("builder");
 const gameEl = $("game");
 const endEl = $("end");
-const powerInput = $("power");
-const forgeBtn = $("forge");
+const inputEl = $("intent");
+const playBtn = $("play");
 const statusEl = $("status");
 const statusText = $("status-text");
 const barFill = $("bar-fill");
 const errorEl = $("error");
 const logEl = $("log");
-
-const MAX_ROUNDS = 3;
-const BOSS_MAX = 80;
-
-const S = {
-  larp: 60,
-  bossHp: BOSS_MAX,
-  suspicion: 0,
-  round: 1,
-  reveal: 0,
-  totalDamage: 0,
-  over: false,
-  busy: false,
-  content: null,
-};
 
 let generator = null;
 let loadingPromise = null;
@@ -78,12 +186,12 @@ async function loadModel() {
       };
       try {
         generator = await pipeline("text-generation", m.id, opts);
-        console.log("LARP POWERS model:", m.id, opts.device);
+        console.log("INTERVIEW LARP model:", m.id, opts.device);
         return generator;
       } catch (e) {
         lastErr = e;
         console.warn("model failed, trying next:", m.id, e?.message || e);
-        showStatus(`model failed, trying next small one…`, 5);
+        showStatus("model failed, trying next small one…", 5);
       }
     }
     throw lastErr || new Error("no model could load");
@@ -96,74 +204,6 @@ async function loadModel() {
   }
 }
 
-/* ---------- content generation ---------- */
-
-function titleCase(s) {
-  return s.replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-function fallbackContent(input) {
-  const clean = input.replace(/^i (can|am|have)\s+/i, "").replace(/[.!?]+$/, "").trim();
-  const short = clean.split(/\s+/).slice(0, 4).join(" ") || "unnamed nonsense";
-  const lower = input.toLowerCase();
-  const type = /(hit|fight|fire|laser|destroy|punch|attack|blast)/.test(lower)
-    ? "attack"
-    : /(shield|heal|protect|survive|tank|armor)/.test(lower)
-      ? "defense"
-      : "utility";
-  return {
-    power: {
-      name: titleCase(short),
-      type,
-      quirk: "Only works if you say it with a straight face.",
-    },
-    boss: { name: "Prof. Skeptor", taunt: "\"Cool story. Show me.\"" },
-    rounds: [
-      { challenge: "Prof. Skeptor folds his arms. \"So it just works?\"", larp: "Double down", prove: "Run it live", pivot: "Change the claim" },
-      { challenge: "A live bug crawls out of your demo. The room goes quiet.", larp: "Blame the environment", prove: "Fix it in the open", pivot: "Make it a feature" },
-      { challenge: "Prof. Skeptor opens your repo. Empty README, one commit: \"initial\".", larp: "Pitch the roadmap", prove: "Ship the one real thing", pivot: "Show the one thing that works" },
-    ],
-  };
-}
-
-function coerceContent(raw, input) {
-  const fb = fallbackContent(input);
-  const p = raw && typeof raw.power === "object" && raw.power ? raw.power : {};
-  const b = raw && typeof raw.boss === "object" && raw.boss ? raw.boss : {};
-  const rounds = Array.isArray(raw?.rounds) ? raw.rounds : [];
-  const str = (v, alt, n = 140) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : alt);
-
-  return {
-    power: {
-      name: str(p.name, fb.power.name, 40),
-      type: ["attack", "utility", "defense"].includes(p.type) ? p.type : fb.power.type,
-      quirk: str(p.quirk, fb.power.quirk, 120),
-    },
-    boss: { name: str(b.name, fb.boss.name, 30), taunt: str(b.taunt, fb.boss.taunt, 100) },
-    rounds: Array.from({ length: MAX_ROUNDS }, (_, i) => {
-      const r = rounds[i] || {};
-      const f = fb.rounds[i];
-      return {
-        challenge: str(r.challenge, f.challenge, 180),
-        larp: str(r.larp, f.larp, 40),
-        prove: str(r.prove, f.prove, 40),
-        pivot: str(r.pivot, f.pivot, 40),
-      };
-    }),
-  };
-}
-
-function extractJson(text) {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start === -1 || end <= start) return null;
-  try {
-    return JSON.parse(text.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
-
 function withTimeout(promise, ms, label) {
   let t;
   const timeout = new Promise((_, reject) => {
@@ -172,55 +212,18 @@ function withTimeout(promise, ms, label) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(t));
 }
 
-async function forgeContent(input) {
-  try {
-    const gen = await withTimeout(loadModel(), 90000, "model load too slow");
-    showStatus("the game master is writing your power…", 85);
-    const messages = [
-      {
-        role: "system",
-        content:
-          "You are the Game Master of LARP POWERS. LARP means pretending instead of building. You write short, punchy, funny game content. Output only valid JSON, no markdown, no explanation.",
-      },
-      {
-        role: "user",
-        content:
-          `Player's fake superpower: "${input}".\n` +
-          `Return exactly this JSON shape:\n` +
-          `{"power":{"name":"<2-4 word power name>","type":"attack|utility|defense","quirk":"<funny limitation>"},"boss":{"name":"<villain name>","taunt":"<one line>"},"rounds":[{"challenge":"<escalating situation>","larp":"<flavor label for doubling down>","prove":"<flavor label for doing the real thing>","pivot":"<flavor label for changing approach>"},{"challenge":"...","larp":"...","prove":"...","pivot":"..."},{"challenge":"...","larp":"...","prove":"...","pivot":"..."}]}\n` +
-          `Rules: every string under 120 characters. Escalate each round. The boss should attack the gap between the claim and the build. JSON only.`,
-      },
-    ];
-    const out = await withTimeout(
-      gen(messages, {
-        max_new_tokens: 220,
-        do_sample: true,
-        temperature: 0.8,
-        top_p: 0.9,
-        repetition_penalty: 1.05,
-      }),
-      25000,
-      "model too slow"
-    );
-    const text = out?.[0]?.generated_text;
-    const raw = Array.isArray(text) ? text[text.length - 1]?.content ?? "" : String(text ?? "");
-    return coerceContent(extractJson(raw), input);
-  } catch (e) {
-    console.error(e);
-    showError("The model was too slow on this machine, so the backup Game Master stepped in. The game still works.");
-    return fallbackContent(input);
-  }
+/* ---------- helpers ---------- */
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-/* ---------- rendering ---------- */
-
-function renderContent(c) {
-  $("power-name").textContent = c.power.name;
-  $("power-type").textContent = c.power.type;
-  $("power-quirk").textContent = c.power.quirk;
-  $("boss-name").textContent = c.boss.name;
-  $("boss-sprite-name").textContent = c.boss.name.toUpperCase();
-  $("boss-taunt").textContent = c.boss.taunt;
+function log(text) {
+  const div = document.createElement("div");
+  div.className = "entry";
+  div.innerHTML = text;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
 }
 
 function retrigger(el, cls, ms = 650) {
@@ -237,155 +240,314 @@ function spawnFloat(text, cls = "", left = "50%") {
   el.className = `floater ${cls}`;
   el.textContent = text;
   el.style.left = left;
-  el.style.top = "28%";
+  el.style.top = "22%";
   layer.appendChild(el);
   setTimeout(() => el.remove(), 1100);
 }
 
-function renderMeters() {
-  $("larp-val").textContent = String(S.larp);
-  $("larp-fill").style.width = `${S.larp}%`;
-  $("boss-val").textContent = String(Math.max(0, S.bossHp));
-  $("boss-fill").style.width = `${Math.max(0, (S.bossHp / BOSS_MAX) * 100)}%`;
-  $("round-val").textContent = `${Math.min(S.round, MAX_ROUNDS)} / ${MAX_ROUNDS}`;
-  $("suspicion").textContent = Array.from({ length: 3 }, (_, i) => (i < S.suspicion ? "●" : "○")).join(" ");
+/* ---------- setup screens ---------- */
+
+function renderJobs() {
+  $("jobs").innerHTML = JOBS.map(
+    (j) => `<button class="job-card" data-job="${j.id}">
+      <span class="job-title">${esc(j.title)}</span>
+      <span class="job-blurb">${esc(j.blurb)}</span>
+      <span class="job-go">apply →</span>
+    </button>`
+  ).join("");
+  document.querySelectorAll(".job-card").forEach((b) =>
+    b.addEventListener("click", () => openBuilder(JOBS.find((j) => j.id === b.dataset.job)))
+  );
 }
 
-function renderRound() {
-  const r = S.content.rounds[S.round - 1];
-  $("round-num").textContent = String(S.round);
-  $("challenge-text").textContent = r.challenge;
-  $("larp-label").textContent = `LARP HARD · ${r.larp}`;
-  $("prove-label").textContent = `PROVE IT · ${r.prove}`;
-  $("pivot-label").textContent = `PIVOT · ${r.pivot}`;
-  const proveSub = $("prove-sub");
-  const maxDmg = Math.min(S.larp, 50) + S.reveal * 15;
-  proveSub.textContent = `deal ${maxDmg} damage${S.reveal ? ` (+${S.reveal * 15} revealed)` : ""} · spend that LARP`;
+function openBuilder(job) {
+  S.job = job;
+  S.items = [];
+  $("job-title").textContent = job.title;
+  startEl.classList.add("hidden");
+  builderEl.classList.remove("hidden");
+  renderItems();
+  renderBuilder();
+  builderEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderItems() {
+  $("items").innerHTML = RESUME_ITEMS.map(
+    (it) => `<button class="item" data-item="${it.id}">
+      <span class="item-label">${esc(it.label)}</span>
+      <span class="item-cost">${it.cost === 0 ? "free" : `${it.cost} pts`}</span>
+    </button>`
+  ).join("");
+  document.querySelectorAll(".item").forEach((b) =>
+    b.addEventListener("click", () => toggleItem(b.dataset.item))
+  );
+}
+
+function toggleItem(id) {
+  const item = RESUME_ITEMS.find((i) => i.id === id);
+  const has = S.items.includes(item);
+  if (has) S.items = S.items.filter((i) => i !== item);
+  else if (spent() + item.cost <= BUDGET) S.items.push(item);
+  renderBuilder();
+}
+
+function spent() {
+  return S.items.reduce((a, i) => a + i.cost, 0);
+}
+
+function renderBuilder() {
+  const left = BUDGET - spent();
+  $("budget-val").textContent = String(left);
+  $("budget-fill").style.width = `${(left / BUDGET) * 100}%`;
+  document.querySelectorAll(".item").forEach((b) => {
+    const it = RESUME_ITEMS.find((i) => i.id === b.dataset.item);
+    const on = S.items.includes(it);
+    const afford = spent() + it.cost <= BUDGET || on;
+    b.classList.toggle("selected", on);
+    b.classList.toggle("unaffordable", !afford);
+  });
+  $("resume-list").innerHTML = S.items.length
+    ? S.items.map((i) => `<li>${esc(i.label)} <span class="dim">· ${i.cost} pts</span></li>`).join("")
+    : `<li class="dim">empty. bold choice.</li>`;
+  $("start-interview").disabled = S.items.length === 0;
+}
+
+/* ---------- interview ---------- */
+
+function startInterview() {
+  builderEl.classList.add("hidden");
+  gameEl.classList.remove("hidden");
+  logEl.innerHTML = "";
+  const trustBonus = S.items.reduce((a, i) => a + i.trust, 0);
+  const larpBonus = S.items.reduce((a, i) => a + i.larp, 0);
+  S.trust = Math.max(0, Math.min(30, trustBonus));
+  S.larp = Math.max(30, Math.min(100, 40 + larpBonus));
+  S.doubt = 0;
+  S.answered = 0;
+  S.asked = [];
+  S.over = false;
+  S.busy = false;
+  S.boosters = { smile: true, posture: true, handshake: true };
+  S.handshake = false;
+  S.content = { boss: { name: "The Interviewer", taunt: "\"So. Tell me about yourself.\"" } };
+  S.bank = [...S.job.questions, ...S.items.flatMap(itemQuestions)];
+
+  $("boss-taunt").textContent = S.content.boss.taunt;
+  $("boss-sprite-name").textContent = S.job.title.toUpperCase().slice(0, 16);
+  document.querySelectorAll(".booster").forEach((b) => (b.disabled = false));
+  $("thought").classList.add("hidden");
+
+  const first = Math.floor(Math.random() * S.bank.length);
+  setQuestion(first);
   renderMeters();
+  playBtn.disabled = false;
+  inputEl.disabled = false;
+  inputEl.focus();
+  gameEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  log(`<span class="r">INTERVIEWER</span> ${esc(S.content.boss.taunt)} Answer like you belong here.`);
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function setQuestion(index) {
+  S.current = index;
+  S.asked.push(index);
+  $("round-num").textContent = String(S.answered + 1);
+  $("challenge-text").textContent = S.bank[index];
+  $("round-val").textContent = `${S.answered + 1} / ${MAX_Q}`;
 }
 
-function log(text) {
-  const div = document.createElement("div");
-  div.className = "entry";
-  div.innerHTML = text;
-  logEl.appendChild(div);
-  logEl.scrollTop = logEl.scrollHeight;
+function renderMeters() {
+  $("trust-val").textContent = `${Math.min(100, S.trust)} / 100`;
+  $("trust-fill").style.width = `${Math.min(100, S.trust)}%`;
+  $("larp-val").textContent = String(Math.max(0, S.larp));
+  $("larp-fill").style.width = `${Math.max(0, S.larp)}%`;
+  $("suspicion").textContent = Array.from({ length: 3 }, (_, i) => (i < S.doubt ? "●" : "○")).join(" ");
 }
 
-/* ---------- AI adjudication ---------- */
+const THOUGHTS = {
+  convinced: ["Interviewer is convinced.", "Interviewer nods. The pen stops moving.", "Interviewer leans forward. Good."],
+  neutral: ["Interviewer writes something down.", "Interviewer raises an eyebrow.", "Interviewer checks the resume again."],
+  bad: ["Interviewer squints at the resume.", "Interviewer makes a note. It looks long.", "Interviewer glances at the clock."],
+};
 
-// The model rates how concrete your described move is: 0 = pure vibes, 3 = you actually built something.
-// Its rating changes the numbers, so gameplay is not fully deterministic.
-async function rateIntent(act) {
-  const intent = $("intent").value.trim();
-  if (!intent) return { rating: 0, line: "" };
+function thought(kind, custom = null) {
+  const box = $("thought");
+  const pool = THOUGHTS[kind] || THOUGHTS.neutral;
+  $("thought-text").textContent = custom || pool[Math.floor(Math.random() * pool.length)];
+  box.classList.remove("hidden");
+  box.classList.remove("pop");
+  void box.offsetWidth;
+  box.classList.add("pop");
+}
 
+async function judgeAnswer(text) {
   try {
-    showStatus("the Game Master is judging your move…", 90);
+    showStatus("the interviewer is thinking…", 90);
     const gen = await withTimeout(loadModel(), 30000, "model load too slow");
+    const resume = S.items.map((i) => i.label).join(", ") || "empty resume";
+    const candidates = S.bank
+      .map((q, i) => ({ q, i }))
+      .filter((x) => !S.asked.includes(x.i))
+      .slice(0, 4);
+
     const messages = [
       {
         role: "system",
         content:
-          "You judge how concrete a player's move is in a game about faking versus building. Reply with exactly one digit 0-3, then a pipe, then one short line. Example: 2|You named the real API.",
+          "You are a skeptical job interviewer. You decide how many trust points the answer earns, 0 to 30. 0 = caught bluffing, 10 = vague but smooth, 20 = solid, 30 = concrete and convincing. Reply with exactly: points|one short sentence|next question number. Example: 22|You named a real tradeoff.|3",
       },
       {
         role: "user",
         content:
-          `Power: ${S.content.power.name} (${S.content.power.quirk}). Boss: ${S.content.boss.name}. Round ${S.round}. Action type: ${act}. Player says: "${intent}".\n` +
-          `Rate 0 = pure vibes, 1 = vague claim, 2 = specific, 3 = concrete and build-like.`,
+          `Role: ${S.job.title}. Resume: ${resume}. Question: "${S.bank[S.current]}". Answer: "${text}".\n` +
+          `Next question options: ${candidates.map((c, n) => `${n + 1}) ${c.q}`).join(" ") || "none"}.\n` +
+          `Reply format: points|reaction|option number.`,
       },
     ];
-    const out = await withTimeout(gen(messages, { max_new_tokens: 40, do_sample: false }), 15000, "judging too slow");
-    const text = out?.[0]?.generated_text;
-    const raw = Array.isArray(text) ? text[text.length - 1]?.content ?? "" : String(text ?? "");
-    const m = raw.match(/([0-3])\s*\|?\s*([^\n]{0,120})/);
-    return { rating: m ? Number(m[1]) : 0, line: (m?.[2] || "").trim() };
+    const out = await withTimeout(gen(messages, { max_new_tokens: 60, do_sample: false }), 15000, "judging too slow");
+    const t = out?.[0]?.generated_text;
+    const raw = Array.isArray(t) ? t[t.length - 1]?.content ?? "" : String(t ?? "");
+    const m = raw.match(/(\d{1,2})\s*\|\s*([^|\n]{0,100})\|?\s*(\d)?/);
+    const points = m ? Math.max(0, Math.min(30, Number(m[1]))) : 8;
+    const pick = m && m[3] ? candidates[Number(m[3]) - 1]?.i : undefined;
+    return { points, line: (m?.[2] || "").trim(), pick };
   } catch (e) {
     console.warn("judge failed", e);
-    const words = intent.split(/\s+/).filter(Boolean).length;
-    return { rating: Math.min(3, Math.floor(words / 5)), line: "" };
+    const words = text.split(/\s+/).filter(Boolean).length;
+    return { points: Math.min(30, words * 2), line: "", pick: undefined };
   } finally {
     hideStatus();
   }
 }
 
-/* ---------- game engine ---------- */
-
-async function takeAction(act) {
+async function answer() {
   if (S.over || S.busy) return;
-  S.busy = true;
-  document.querySelectorAll(".action").forEach((b) => (b.disabled = true));
-  const r = S.round;
-  const judge = await rateIntent(act);
-  const bonus = judge.rating;
-  if (judge.line) log(`<span class="r">GM</span> ${esc(judge.line)}`);
+  const text = inputEl.value.trim();
+  if (!text) {
+    inputEl.focus();
+    return;
+  }
 
-  if (act === "larp") {
-    const gain = Math.min(25 + bonus * 3, 100 - S.larp);
-    S.larp += gain;
-    S.suspicion = Math.min(3, S.suspicion + 1);
-    retrigger($("hero-sprite"), "charge", 550);
-    retrigger($("boss-sprite"), "laugh", 520);
-    spawnFloat(`+${gain} LARP`, "", "16%");
-    log(`<span class="r">R${r}</span> You LARP hard. <span class="gain">+${gain} LARP</span>. Suspicion rises. The story gets better. The code does not.`);
-  } else if (act === "prove") {
-    const spent = Math.min(S.larp, 50);
-    const dmg = spent + S.reveal * 15 + bonus * 5;
-    S.larp -= spent;
-    S.bossHp -= dmg;
-    S.totalDamage += dmg;
-    S.reveal = 0;
+  S.busy = true;
+  inputEl.value = "";
+  inputEl.disabled = true;
+  playBtn.disabled = true;
+
+  const judge = await judgeAnswer(text);
+  let points = judge.points;
+  if (S.handshake) {
+    points = Math.min(30, points + 6);
+    S.handshake = false;
+  }
+
+  log(`<span class="r">YOU &gt;</span> ${esc(text)}`);
+
+  const resumeHit = S.items.some((i) => text.toLowerCase().includes(i.label.toLowerCase().split(" ")[0]));
+  const bonus = resumeHit ? 4 : 0;
+
+  if (points >= 20) {
+    S.trust += points + bonus;
+    S.larp = Math.max(0, S.larp - 10);
     retrigger($("hero-sprite"), "attack", 400);
     retrigger($("boss-sprite"), "hit", 450);
-    retrigger($("arena"), "shake", 350);
-    spawnFloat(`-${dmg}`, "dmg", "64%");
-    log(`<span class="r">R${r}</span> You prove it. <span class="dmg">${dmg} damage</span>. <span class="good">−${spent} LARP</span> converted into something real.`);
+    spawnFloat(`+${points + bonus} trust`, "good", "64%");
+    thought("convinced");
+  } else if (points >= 10) {
+    S.trust += points + bonus;
+    S.larp = Math.max(0, S.larp - 6);
+    retrigger($("hero-sprite"), "pivot", 450);
+    spawnFloat(`+${points + bonus} trust`, "good", "64%");
+    thought("neutral");
+  } else if (points >= 1) {
+    // undetected larp: the story holds, so you gain LARP
+    S.larp = Math.min(100, S.larp + 14);
+    S.trust += Math.max(2, points);
+    retrigger($("hero-sprite"), "charge", 500);
+    spawnFloat("+14 LARP", "", "16%");
+    thought("neutral");
   } else {
-    S.larp = Math.max(0, S.larp - 15);
-    S.reveal += 1;
-    S.suspicion = Math.max(0, S.suspicion - (bonus >= 2 ? 2 : 1));
-    retrigger($("hero-sprite"), "pivot", 500);
-    spawnFloat("PIVOT", "good", "16%");
-    log(`<span class="r">R${r}</span> You pivot. <span class="good">−15 LARP</span>, suspicion drops, next PROVE hits <span class="dmg">+15</span>.`);
+    S.doubt += 1;
+    S.trust = Math.max(0, S.trust - 4);
+    retrigger($("boss-sprite"), "laugh", 500);
+    spawnFloat("caught", "dmg", "64%");
+    thought("bad");
   }
+
+  if (judge.line) log(`<span class="r">INTERVIEWER</span> ${esc(judge.line)}`);
+  log(`<span class="r">RESULT</span> ${points >= 20 ? "Concrete. The room believes you." : points >= 10 ? "Solid. Nothing to catch." : points >= 1 ? "Smooth. Suspiciously smooth, but it holds." : "Caught. The resume just moved in the interviewer's hands."}`);
 
   renderMeters();
 
-  if (S.bossHp <= 0) return endGame("win");
-  if (S.suspicion >= 3) return endGame("exposed");
-  if (S.round >= MAX_ROUNDS) return endGame("survived");
+  if (S.trust >= 100) return finish("offer");
+  if (S.doubt >= 3) return finish("exposed");
+  if (S.larp <= 0) return finish("burned");
 
-  S.round += 1;
-  renderRound();
+  S.answered += 1;
+  if (S.answered >= MAX_Q) return finish("rejected");
+
+  const remaining = S.bank.map((q, i) => i).filter((i) => !S.asked.includes(i));
+  const next = judge.pick !== undefined && remaining.includes(judge.pick) ? judge.pick : remaining[Math.floor(Math.random() * remaining.length)];
+  setQuestion(next);
+
   S.busy = false;
-  document.querySelectorAll(".action").forEach((b) => (b.disabled = false));
+  inputEl.disabled = false;
+  playBtn.disabled = false;
+  inputEl.focus();
 }
 
-function rankFor(state) {
-  if (state === "exposed") return { title: "Exposed", line: "Three strikes of pure performance. The room stopped clapping." };
-  if (state === "survived") return { title: "Boss Survived", line: "You ran out of rounds with the boss still standing. All LARP, no proof." };
-  if (S.larp <= 5) return { title: "Actually Built", line: "You larpered it all away. Nothing left but the thing that works." };
-  if (S.larp <= 25) return { title: "Reality Adjacent", line: "You left a little story on the table. The demo carried it." };
-  if (S.larp <= 50) return { title: "Certified LARPer", line: "The boss fell, but the act stayed on. Charismatic, questionable." };
-  return { title: "Peak LARP", line: "You beat the boss while staying completely fake. Bold strategy." };
+/* ---------- boosters ---------- */
+
+function useBooster(kind) {
+  if (S.over || S.busy || !S.boosters[kind]) return;
+  const cost = { smile: 10, posture: 12, handshake: 15 }[kind];
+  if (S.larp < cost) {
+    thought("bad", "Not enough LARP left to look confident.");
+    return;
+  }
+  S.boosters[kind] = false;
+  S.larp -= cost;
+  document.querySelector(`.booster[data-boost="${kind}"]`).disabled = true;
+
+  if (kind === "smile") {
+    S.trust += 8;
+    retrigger($("hero-sprite"), "charge", 500);
+    spawnFloat("+8 trust", "good", "16%");
+    thought("convinced", "Interviewer smiles back. Against their will.");
+  } else if (kind === "posture") {
+    S.doubt = Math.max(0, S.doubt - 1);
+    retrigger($("hero-sprite"), "pivot", 450);
+    spawnFloat("−1 doubt", "good", "16%");
+    thought("neutral", "Your posture straightens. The room shifts.");
+  } else {
+    S.handshake = true;
+    retrigger($("hero-sprite"), "attack", 350);
+    spawnFloat("firm", "", "16%");
+    thought("neutral", "Firm handshake. Points for presence.");
+  }
+  renderMeters();
 }
 
-function endGame(state) {
+/* ---------- end ---------- */
+
+function finish(state) {
   S.over = true;
-  document.querySelectorAll(".action").forEach((b) => (b.disabled = true));
-  const { title, line } = rankFor(state);
-  $("rank").textContent = title;
-  $("rank-line").textContent = line;
+  inputEl.disabled = true;
+  playBtn.disabled = true;
+  document.querySelectorAll(".booster").forEach((b) => (b.disabled = true));
+
+  const ranks = {
+    offer: { title: "Offer Letter", line: "You filled the trust bar. Nobody checked the repo. Yet." },
+    exposed: { title: "Exposed", line: "Three doubts. The interviewer stopped writing and started staring." },
+    burned: { title: "Frozen Up", line: "No composure left. The silence did the interview for you." },
+    rejected: { title: "We'll Keep Your Resume", line: "Five questions, trust below the bar. The classic polite no." },
+  };
+  const r = ranks[state];
+  $("rank").textContent = r.title;
+  $("rank-line").textContent = r.line;
   $("end-stats").innerHTML = [
-    `leftover LARP <b>${S.larp}</b>`,
-    `damage dealt <b>${S.totalDamage}</b>`,
-    `boss HP <b>${Math.max(0, S.bossHp)}</b>`,
-    `suspicion <b>${S.suspicion}/3</b>`,
+    `trust <b>${Math.min(100, S.trust)}</b>`,
+    `doubt <b>${S.doubt}/3</b>`,
+    `LARP left <b>${S.larp}</b>`,
+    `role <b>${S.job.title}</b>`,
   ]
     .map((x) => `<span>${x}</span>`)
     .join("");
@@ -394,39 +556,20 @@ function endGame(state) {
   endEl.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/* ---------- flow ---------- */
+/* ---------- wiring ---------- */
 
-async function startGame() {
-  const input = powerInput.value.trim();
-  if (!input) {
-    powerInput.focus();
-    return;
-  }
-  forgeBtn.disabled = true;
-  clearError();
-  endEl.classList.add("hidden");
-  startEl.classList.add("hidden");
-  gameEl.classList.remove("hidden");
-  logEl.innerHTML = "";
-  Object.assign(S, { larp: 60, bossHp: BOSS_MAX, suspicion: 0, round: 1, reveal: 0, totalDamage: 0, over: false, content: null });
-  renderMeters();
+renderJobs();
 
-  showStatus("forging your power…", 5);
-  S.content = await forgeContent(input);
-  renderContent(S.content);
-  renderRound();
-  hideStatus();
-  forgeBtn.disabled = false;
-  document.querySelectorAll(".action").forEach((b) => (b.disabled = false));
-  logEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-forgeBtn.addEventListener("click", startGame);
-powerInput.addEventListener("keydown", (e) => e.key === "Enter" && startGame());
-document.querySelectorAll(".action").forEach((b) => b.addEventListener("click", () => takeAction(b.dataset.act)));
+$("back").addEventListener("click", () => {
+  builderEl.classList.add("hidden");
+  startEl.classList.remove("hidden");
+});
+$("start-interview").addEventListener("click", startInterview);
+playBtn.addEventListener("click", answer);
+inputEl.addEventListener("keydown", (e) => e.key === "Enter" && answer());
+document.querySelectorAll(".booster").forEach((b) => b.addEventListener("click", () => useBooster(b.dataset.boost)));
 $("again").addEventListener("click", () => {
   endEl.classList.add("hidden");
   startEl.classList.remove("hidden");
-  powerInput.focus();
-  powerInput.select();
+  startEl.scrollIntoView({ behavior: "smooth", block: "start" });
 });

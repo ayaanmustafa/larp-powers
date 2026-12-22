@@ -430,9 +430,10 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
   .arena { min-height: 150px; padding: 16px 14px 10px; }
 }
 
-.intent-row { margin-top: 2px; }
+.intent-row { margin-top: 2px; display: flex; gap: 10px; }
 #intent {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   background: #0c0c0e;
   border: 2px solid #35353d;
   color: var(--text);
@@ -444,4 +445,66 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 #intent:focus { border-color: var(--good); }
 #intent::placeholder { color: #55555a; }
 .action:disabled { opacity: .35; }
+
+/* ---------- interview screens ---------- */
+
+.job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+.job-card {
+  text-align: left; border: 2px solid #35353d; background: var(--panel); color: var(--text);
+  padding: 16px; cursor: pointer; box-shadow: 4px 4px 0 #000; font-family: var(--sans);
+  display: grid; gap: 7px; transition: transform .1s, border-color .15s;
+}
+.job-card:hover { border-color: var(--accent); transform: translate(-1px, -1px); }
+.job-title { font-family: "Press Start 2P", var(--mono); font-size: 10px; line-height: 1.7; }
+.job-blurb { color: var(--dim); font-family: "VT323", var(--mono); font-size: 18px; }
+.job-go { color: var(--accent); font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+
+.builder { display: grid; gap: 16px; }
+.builder-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 8px; }
+.budget-box { text-align: right; }
+.budget-box .score { color: var(--accent); font-size: 34px; }
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.item {
+  display: flex; justify-content: space-between; gap: 8px; border: 2px solid #35353d; background: var(--panel);
+  color: var(--text); padding: 10px 12px; cursor: pointer; font-family: var(--mono); font-size: 11px;
+  text-align: left; transition: border-color .15s, background .15s;
+}
+.item:hover { border-color: #4a4a52; }
+.item.selected { border-color: var(--accent); background: rgba(255, 176, 32, .08); }
+.item.selected .item-label::before { content: "▸ "; color: var(--accent); }
+.item.unaffordable { opacity: .35; }
+.item-cost { color: var(--dim); white-space: nowrap; }
+.resume-list { list-style: none; margin: 8px 0 0; padding: 0; font-family: var(--mono); font-size: 12px; display: grid; gap: 5px; }
+.built { border: 2px solid #35353d; background: var(--panel); padding: 14px; box-shadow: 4px 4px 0 #000; }
+.fill.trust { width: 0%; background: linear-gradient(90deg, #2f6b3a, var(--good)); }
+
+.interview-arena { padding-bottom: 0; }
+.desk { position: relative; width: 150px; height: 122px; z-index: 2; flex: 0 0 auto; }
+.desk-monitor { position: absolute; left: 34px; top: 6px; width: 56px; height: 38px; background: #1b1b22; border: 4px solid #35353d; }
+.desk-monitor::after { content: ""; position: absolute; left: 16px; top: 38px; width: 20px; height: 8px; background: #35353d; }
+.desk-paper { position: absolute; width: 26px; height: 18px; background: #d9d9cf; top: 52px; }
+.desk-paper.p1 { left: 16px; transform: rotate(-6deg); }
+.desk-paper.p2 { left: 48px; transform: rotate(4deg); }
+.desk-top { position: absolute; left: 0; bottom: 28px; width: 100%; height: 10px; background: #4a3524; border: 2px solid #2a1d13; }
+.desk-front { position: absolute; left: 6px; bottom: 0; width: calc(100% - 12px); height: 30px; background: #3a2a1c; border: 2px solid #2a1d13; }
+
+.thought {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); max-width: 270px;
+  background: #ecece7; color: #141414; font-family: "VT323", var(--mono); font-size: 18px; line-height: 1.2;
+  padding: 8px 10px; border: 2px solid #000; box-shadow: 3px 3px 0 rgba(0, 0, 0, .5); z-index: 6; text-align: center;
+}
+.thought::after { content: ""; position: absolute; left: 22px; bottom: -8px; width: 8px; height: 8px; background: #ecece7; border: 2px solid #000; border-top: 0; border-left: 0; }
+.thought.pop { animation: thoughtPop .25s steps(2); }
+@keyframes thoughtPop { from { transform: translateX(-50%) scale(.7); } to { transform: translateX(-50%) scale(1); } }
+
+.boosters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.booster .a-title { font-size: 7px; }
+.booster .a-sub { font-size: 14px; }
+
+@media (max-width: 640px) {
+  .job-grid, .item-grid, .boosters { grid-template-columns: 1fr; }
+  .desk { width: 100px; height: 100px; }
+  .desk-monitor { left: 18px; }
+  .thought { max-width: 200px; font-size: 16px; }
+}
 

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LARP POWERS — larp it until it's real</title>
-  <meta name="description" content="Type a fake superpower. The AI Game Master makes it playable. LARP is your power and your health bar: the more you LARP, the less you have left." />
+  <title>INTERVIEW LARP — get the offer you don't deserve</title>
+  <meta name="description" content="Build a resume on a budget, then talk your way through the interview. Trust is the win condition. LARP is the fuel." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
@@ -12,63 +12,45 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand"><span class="cursor">▮</span> LARP<span class="slash">/</span>POWERS</div>
+    <div class="brand"><span class="cursor">▮</span> INTERVIEW<span class="slash">/</span>LARP</div>
     <div class="tagline">the more you larp, the less you larp</div>
   </header>
 
   <main>
     <section id="start" class="start">
-      <h1>Larp a power.<br /><span class="dim">The game makes it real.</span></h1>
-      <p class="sub">Type a completely fake superpower. The AI Game Master turns it into a playable ability, gives you a boss, and lets you find out whether commitment beats reality.</p>
+      <h1>Land the job.<br /><span class="dim">You don't have the skills.</span></h1>
+      <p class="sub">Pick a role, build a resume on a point budget, then talk your way through the interview. The interviewer's trust is the win condition. LARP is the fuel.</p>
 
-      <div class="input-card">
-        <label for="power">Your fake superpower</label>
-        <div class="row">
-          <input id="power" type="text" maxlength="120" placeholder="I can talk to shadows · I never lose a sock · I smell bugs in code" autocomplete="off" spellcheck="false" />
-          <button id="forge" class="btn">Forge it</button>
+      <div class="kicker">choose your role</div>
+      <div id="jobs" class="job-grid"></div>
+    </section>
+
+    <section id="builder" class="builder hidden">
+      <button id="back" class="btn ghost">← roles</button>
+      <div class="builder-head">
+        <div>
+          <div class="kicker">applying for</div>
+          <div id="job-title" class="power-name">Software Engineer</div>
         </div>
-        <div class="hint" id="hint">Model runs in your browser. First run downloads ~350 MB.</div>
+        <div class="budget-box">
+          <div id="budget-val" class="score">50</div>
+          <div class="kicker">points left</div>
+        </div>
       </div>
-
-      <div class="rules-strip">
-        <div><span class="num">01</span> LARP is your <b>power</b>. It is also your <b>health</b>.</div>
-        <div><span class="num">02</span> Charge it up, then <b>prove it away</b>.</div>
-        <div><span class="num">03</span> Finish the boss with as little LARP left as possible.</div>
+      <div class="track"><div id="budget-fill" class="fill larp"></div></div>
+      <p class="hint">Everything you add is something you now have to defend in the room.</p>
+      <div id="items" class="item-grid"></div>
+      <div class="built">
+        <div class="kicker">your resume</div>
+        <ul id="resume-list" class="resume-list"></ul>
       </div>
+      <button id="start-interview" class="btn" disabled>Start interview</button>
     </section>
 
     <section id="game" class="game hidden">
-      <div class="power-card">
-        <div class="pc-head">
-          <div>
-            <div class="kicker">your power</div>
-            <div id="power-name" class="power-name">Shadow Whisper</div>
-          </div>
-          <div id="power-type" class="type-pill">utility</div>
-        </div>
-        <div id="power-quirk" class="quirk">Works only when someone is watching.</div>
-      </div>
-
-      <div class="meters">
-        <div class="meter-block">
-          <div class="meter-label"><span>LARP</span><span id="larp-val">60</span></div>
-          <div class="track"><div id="larp-fill" class="fill larp"></div></div>
-          <div class="meter-note">power &amp; remaining delusion</div>
-        </div>
-        <div class="meter-block">
-          <div class="meter-label"><span>BOSS HP</span><span id="boss-val">90</span></div>
-          <div class="track"><div id="boss-fill" class="fill boss"></div></div>
-          <div id="boss-name" class="meter-note">The Skeptic</div>
-        </div>
-        <div class="meter-block small">
-          <div class="meter-label"><span>ROUND</span><span id="round-val">1 / 3</span></div>
-          <div class="meter-label"><span>SUSPICION</span><span id="suspicion" class="pips">○ ○ ○</span></div>
-        </div>
-      </div>
-
-      <div class="arena" id="arena">
+      <div class="arena interview-arena" id="arena">
         <div class="fighter hero-fighter">
-          <svg class="sprite hero-sprite" id="hero-sprite" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="you, the student">
+          <svg class="sprite hero-sprite" id="hero-sprite" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="you, the candidate">
             <rect x="4" y="0" width="8" height="1" fill="#2b2118"/>
             <rect x="3" y="1" width="10" height="1" fill="#2b2118"/>
             <rect x="4" y="2" width="8" height="4" fill="#e8c39e"/>
@@ -85,11 +67,19 @@
             <rect x="4" y="14" width="3" height="2" fill="#ecece7"/>
             <rect x="9" y="14" width="3" height="2" fill="#ecece7"/>
           </svg>
-          <div class="fighter-name">YOU · STUDENT</div>
+          <div class="fighter-name">YOU · CANDIDATE</div>
         </div>
-        <div class="vs">VS</div>
+
+        <div class="desk" aria-hidden="true">
+          <div class="desk-monitor"></div>
+          <div class="desk-paper p1"></div>
+          <div class="desk-paper p2"></div>
+          <div class="desk-top"></div>
+          <div class="desk-front"></div>
+        </div>
+
         <div class="fighter boss-fighter">
-          <svg class="sprite boss-sprite" id="boss-sprite" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="the boss, a professor with horns">
+          <svg class="sprite boss-sprite" id="boss-sprite" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="the interviewer">
             <rect class="horn" x="1" y="0" width="3" height="1" fill="#ff6b5e"/>
             <rect class="horn" x="2" y="1" width="2" height="3" fill="#ff6b5e"/>
             <rect class="horn" x="12" y="0" width="3" height="1" fill="#ff6b5e"/>
@@ -109,44 +99,57 @@
             <rect x="7" y="9" width="2" height="2" fill="#ff6b5e"/>
             <rect x="2" y="9" width="1" height="4" fill="#2a2a30"/>
             <rect x="13" y="9" width="1" height="4" fill="#2a2a30"/>
-            <rect x="14" y="8" width="1" height="5" fill="#ffb020"/>
-            <rect x="5" y="13" width="2" height="2" fill="#1b1b1f"/>
-            <rect x="9" y="13" width="2" height="2" fill="#1b1b1f"/>
-            <rect x="4" y="15" width="3" height="1" fill="#0d0d0f"/>
-            <rect x="9" y="15" width="3" height="1" fill="#0d0d0f"/>
           </svg>
-          <div class="fighter-name" id="boss-sprite-name">PROF. SKEPTOR</div>
+          <div class="fighter-name" id="boss-sprite-name">THE INTERVIEWER</div>
         </div>
+
+        <div id="thought" class="thought hidden"><span id="thought-text">Interviewer is convinced.</span></div>
         <div id="float-layer" class="float-layer"></div>
       </div>
 
+      <div class="meters">
+        <div class="meter-block">
+          <div class="meter-label"><span>TRUST</span><span id="trust-val">0 / 100</span></div>
+          <div class="track"><div id="trust-fill" class="fill trust"></div></div>
+        </div>
+        <div class="meter-block">
+          <div class="meter-label"><span>LARP · COMPOSURE</span><span id="larp-val">50</span></div>
+          <div class="track"><div id="larp-fill" class="fill larp"></div></div>
+        </div>
+        <div class="meter-block small">
+          <div class="meter-label"><span>QUESTION</span><span id="round-val">1 / 5</span></div>
+          <div class="meter-label"><span>DOUBT</span><span id="suspicion" class="pips">○ ○ ○</span></div>
+        </div>
+      </div>
+
       <div class="boss-line">
-        <div class="who">BOSS</div>
-        <div id="boss-taunt" class="taunt">"Prove it."</div>
+        <div class="who">INTERVIEWER</div>
+        <div id="boss-taunt" class="taunt">"So. Tell me about yourself."</div>
       </div>
 
       <div class="challenge">
-        <div class="kicker">round <span id="round-num">1</span></div>
-        <p id="challenge-text">The Skeptic stares at your hands.</p>
+        <div class="kicker">question <span id="round-num">1</span></div>
+        <p id="challenge-text">Walk me through a project you shipped end to end.</p>
+      </div>
+
+      <div class="boosters">
+        <button class="action booster" data-boost="smile">
+          <span class="a-title">CHARISMATIC SMILE</span>
+          <span class="a-sub">10 LARP · +8 trust</span>
+        </button>
+        <button class="action booster" data-boost="posture">
+          <span class="a-title">IMPROVED POSTURE</span>
+          <span class="a-sub">12 LARP · −1 doubt</span>
+        </button>
+        <button class="action booster" data-boost="handshake">
+          <span class="a-title">FIRM HANDSHAKE</span>
+          <span class="a-sub">15 LARP · next answer judged higher</span>
+        </button>
       </div>
 
       <div class="intent-row">
-        <input id="intent" type="text" maxlength="160" placeholder="What do you actually do? The Game Master reads it and changes the outcome." autocomplete="off" spellcheck="false" />
-      </div>
-
-      <div id="actions" class="actions">
-        <button class="action larp-action" data-act="larp">
-          <span class="a-title" id="larp-label">LARP HARD</span>
-          <span class="a-sub">+25 LARP · suspicion +1</span>
-        </button>
-        <button class="action prove-action" data-act="prove">
-          <span class="a-title" id="prove-label">PROVE IT</span>
-          <span class="a-sub" id="prove-sub">spend up to 45 LARP as damage</span>
-        </button>
-        <button class="action pivot-action" data-act="pivot">
-          <span class="a-title" id="pivot-label">PIVOT</span>
-          <span class="a-sub">−15 LARP · reveal a weakness (+15 next damage)</span>
-        </button>
+        <input id="intent" type="text" maxlength="180" placeholder="Answer in one or two lines…" autocomplete="off" spellcheck="false" />
+        <button id="play" class="btn" disabled>Answer</button>
       </div>
 
       <div id="log" class="log"></div>
@@ -155,9 +158,9 @@
     <section id="end" class="end hidden">
       <div class="rank-kicker">final verdict</div>
       <div id="rank" class="rank">Reality Adjacent</div>
-      <div id="rank-line" class="rank-line">You left 22 LARP on the table. The boss never saw it coming.</div>
+      <div id="rank-line" class="rank-line">You left 22 LARP on the table. The interviewer never saw it coming.</div>
       <div class="end-stats" id="end-stats"></div>
-      <button id="again" class="btn">LARP again</button>
+      <button id="again" class="btn">Interview again</button>
     </section>
 
     <section id="status" class="status hidden">
@@ -169,8 +172,8 @@
   </main>
 
   <footer class="foot">
-    <span>LARP POWERS · built at LARPATHON 2026</span>
-    <span>AI Game Master runs in your browser</span>
+    <span>INTERVIEW LARP · built at LARPATHON 2026</span>
+    <span>AI interviewer runs in your browser</span>
   </footer>
 
   <script type="module" src="./app.js"></script>
