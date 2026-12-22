@@ -857,3 +857,34 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
 .next-btn { animation: nextPulse 1.2s steps(2) infinite; }
 @keyframes nextPulse { 50% { filter: brightness(1.35); } }
 
+/* intro splash */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(90% 60% at 50% 40%, rgba(255, 176, 32, .08), transparent 60%),
+    repeating-linear-gradient(0deg, #0b0b0c 0 3px, #0d0d10 3px 6px);
+}
+.intro.hide { animation: introOut .32s steps(3) forwards; }
+@keyframes introOut { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
+.intro-inner { text-align: center; display: grid; gap: 22px; justify-items: center; padding: 24px; }
+.intro-title {
+  font-family: "Press Start 2P", var(--mono);
+  font-size: clamp(22px, 5vw, 46px);
+  letter-spacing: .02em;
+  text-shadow: 4px 4px 0 #000, 0 0 26px rgba(255, 176, 32, .35);
+  animation: introGlitch 3.4s steps(1) infinite;
+}
+.intro-sub { font-family: "VT323", var(--mono); font-size: clamp(18px, 3vw, 26px); color: var(--dim); }
+.intro-btn { font-size: 11px; padding: 16px 26px; animation: nextPulse 1.1s steps(2) infinite; }
+.intro-foot { font-family: var(--mono); font-size: 10px; color: #55555a; letter-spacing: .12em; text-transform: uppercase; }
+@keyframes introGlitch {
+  0%, 92% { transform: translate(0); }
+  93% { transform: translate(-3px, 2px); }
+  95% { transform: translate(3px, -1px); }
+  97% { transform: translate(-1px, 1px); }
+}
+

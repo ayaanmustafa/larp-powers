@@ -824,3 +824,8 @@ $("again").addEventListener("click", () => {
   startEl.classList.remove("hidden");
   startEl.scrollIntoView({ behavior: "smooth", block: "start" });
 });
+$("intro-start").addEventListener("click", () => {
+  const el = $("intro");
+  el.classList.add("hide");
+  setTimeout(() => el.remove(), 360);
+});
