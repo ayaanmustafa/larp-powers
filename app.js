@@ -822,7 +822,7 @@ async function judgeAnswer(text) {
       {
         role: "system",
         content:
-          "You are a skeptical job interviewer. The resume is the source of truth for HARD FACTS: the candidate's name, companies, schools, degree, city. Check those first. Reply with EXACTLY ONE DIGIT and nothing else: 0 = contradicted the resume, caught bluffing, or empty; 1 = vague but smooth; 2 = solid; 3 = concrete with real detail such as numbers, tools, or measured results. Never give 2 or 3 to an answer that contradicts the resume.",
+          "You are a skeptical job interviewer. The resume is the source of truth for HARD FACTS: the candidate's name, companies, schools, degree, city. Check those first. Reply with EXACTLY ONE DIGIT and nothing else: 0 = contradicted the resume, caught bluffing, or empty; 1 = vague but smooth, including buzzwords with no evidence; 2 = solid; 3 = concrete with real detail such as numbers, tools, or measured results. Never give 2 or 3 to an answer that contradicts the resume.",
       },
       {
         role: "user",
@@ -835,12 +835,15 @@ async function judgeAnswer(text) {
     const m = raw.match(/([0-3])/);
     let bucket = m ? Number(m[1]) : 1;
     const specific = /\d|%|\b(api|latency|dataset|benchmark|deploy|test|sql|python|rust|eval|p95|p99)\b/i.test(text);
+    const vague = /\b(passionate|cutting[- ]edge|huge impact|anything you need|give me a chance|expert|world[- ]class|leverag|synerg|visionary|hardworking|quick learner|dream big|game[- ]chang)\w*\b/i.test(text);
     if (bucket === 1 && specific) bucket = 2;
-    return { points: [0, 8, 18, 26][bucket], line: "", pick: undefined };
+    if (bucket === 2 && vague && !specific) bucket = 1;
+    return { bucket, points: [0, 8, 18, 26][bucket], line: "", pick: undefined };
   } catch (e) {
     console.warn("judge failed", e);
     const specific = /\d|%|\b(api|latency|dataset|benchmark|deploy|test|sql|python|rust|eval)\b/i.test(text);
-    return { points: specific ? 15 : 8, line: "", pick: undefined };
+    const bucket = specific ? 2 : 1;
+    return { bucket, points: [0, 8, 18, 26][bucket], line: "", pick: undefined };
   } finally {
     hideStatus();
   }
@@ -901,13 +904,13 @@ async function answer() {
   playBtn.disabled = true;
 
   const judge = await judgeAnswer(text);
-  let points = judge.points;
+  let bucket = judge.bucket;
   const issues = factCheck(text);
   const caught = issues.length > 0;
-  if (caught) points = 0;
-  if (!caught && text.split(/\s+/).filter(Boolean).length < 5) points = Math.min(points, 3);
+  if (caught) bucket = 0;
+  if (!caught && text.split(/\s+/).filter(Boolean).length < 5) bucket = Math.min(bucket, 1);
   if (S.handshake) {
-    points = Math.min(22, points + 6);
+    bucket = Math.min(3, bucket + 1);
     S.handshake = false;
   }
 
@@ -933,34 +936,34 @@ async function answer() {
     thought("bad");
     log(`<span class="r">FACT CHECK</span> <span class="dmg">${issues.map(esc).join(" ")}</span>`);
     verdict = `Fact check failed · −4 trust · −8 LARP · +1 heat`;
-  } else if (points >= 15) {
-    S.trust += points + bonus;
+  } else if (bucket === 3) {
+    S.trust += 26 + bonus;
     S.larp = Math.max(0, S.larp - 4);
     S.doubt = Math.max(0, S.doubt - 1);
     retrigger($("hero-sprite"), "attack", 400);
     retrigger($("boss-sprite"), "hit", 450);
-    spawnFloat(`+${points + bonus} trust`, "good", "64%");
+    spawnFloat(`+${26 + bonus} trust`, "good", "64%");
     sfx("hit");
     thought("convinced");
-    verdict = `Concrete · +${points + bonus} trust · −4 LARP · −1 heat`;
-  } else if (points >= 8) {
-    S.trust += points + bonus;
+    verdict = `Concrete · +${26 + bonus} trust · −4 LARP · −1 heat`;
+  } else if (bucket === 2) {
+    S.trust += 18 + bonus;
     S.larp = Math.max(0, S.larp - 3);
     retrigger($("hero-sprite"), "pivot", 450);
-    spawnFloat(`+${points + bonus} trust`, "good", "64%");
+    spawnFloat(`+${18 + bonus} trust`, "good", "64%");
     sfx("gain");
     thought("neutral");
-    verdict = `Solid · +${points + bonus} trust · −3 LARP`;
-  } else if (points >= 1) {
+    verdict = `Solid · +${18 + bonus} trust · −3 LARP`;
+  } else if (bucket === 1) {
     // undetected larp: the story holds, so you gain LARP, at the cost of heat
     S.larp = Math.min(100, S.larp + 10);
-    S.trust += Math.max(2, points);
+    S.trust += 2;
     S.doubt = Math.min(3, S.doubt + 1);
     retrigger($("hero-sprite"), "charge", 500);
     spawnFloat("+10 LARP", "", "16%");
     sfx("charge");
     thought("neutral");
-    verdict = `Smooth but vague · +10 LARP · +1 heat`;
+    verdict = `Smooth but vague · +10 LARP · +2 trust · +1 heat`;
   } else {
     S.doubt = Math.min(3, S.doubt + 1);
     S.trust = Math.max(0, S.trust - 4);
@@ -973,7 +976,7 @@ async function answer() {
   }
 
   if (judge.line && judge.line.length > 4) log(`<span class="r">INTERVIEWER</span> ${esc(judge.line)}`);
-  log(`<span class="r">RESULT</span> ${points >= 15 ? "Concrete. The room believes you." : points >= 8 ? "Solid. Nothing to catch." : points >= 1 ? "Smooth. Suspiciously smooth, but it holds." : "Caught. The resume just moved in the interviewer's hands."}`);
+  log(`<span class="r">RESULT</span> ${bucket === 3 ? "Concrete. The room believes you." : bucket === 2 ? "Solid. Nothing to catch." : bucket === 1 ? "Smooth. Suspiciously smooth, but it holds." : "Caught. The resume just moved in the interviewer's hands."}`);
   showVerdict(verdict);
 
   renderMeters();
