@@ -393,6 +393,31 @@ function makeDetail(item) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+const PAIR_TEMPLATES = [
+  (a, b) => `You list ${a} and ${b}. Which one would you keep if you had to drop the other?`,
+  (a, b) => `Which was harder, ${a} or ${b}, and why?`,
+  (a, b) => `If ${a} never happened, how would ${b} have gone differently?`,
+  (a, b) => `Someone challenges ${a}. Defend it using ${b}. Go.`,
+  (a, b) => `Rank ${a} and ${b} by how much they actually taught you.`,
+  (a, b) => `What did ${a} cost you that ${b} benefited from?`,
+  (a, b) => `Which of ${a} or ${b} would I doubt first, and what's your defense?`,
+  (a, b) => `Give me one number that connects ${a} and ${b}.`,
+];
+
+function pairQuestions() {
+  const out = [];
+  for (let i = 0; i < S.items.length; i++) {
+    for (let j = i + 1; j < S.items.length; j++) {
+      const A = S.items[i];
+      const B = S.items[j];
+      const a = `${A.label}${S.details[A.id] ? ` (${S.details[A.id]})` : ""}`;
+      const b = `${B.label}${S.details[B.id] ? ` (${S.details[B.id]})` : ""}`;
+      PAIR_TEMPLATES.forEach((t) => out.push(t(a, b)));
+    }
+  }
+  return out;
+}
+
 const S = {
   job: null,
   bank: [],
@@ -668,7 +693,8 @@ function startInterview() {
   S.handshake = false;
   S.content = { boss: { name: "The Interviewer", taunt: "\"So. Tell me about yourself.\"" } };
   $("user-dialogue").classList.add("hidden");
-  S.bank = [...S.job.questions, ...(EXTRA_QUESTIONS[S.job.id] || []), ...COMMON_QUESTIONS, ...S.items.flatMap((i) => itemQuestions(i, S.details[i.id]))];
+  S.bank = [...S.job.questions, ...(EXTRA_QUESTIONS[S.job.id] || []), ...COMMON_QUESTIONS, ...S.items.flatMap((i) => itemQuestions(i, S.details[i.id])), ...pairQuestions()];
+  console.log("question pool:", S.bank.length);
 
   $("boss-taunt").textContent = S.content.boss.taunt;
   document.querySelectorAll(".booster").forEach((b) => (b.disabled = false));

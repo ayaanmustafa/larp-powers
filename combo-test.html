@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>combo question test</title>
+  <style>
+    body { background: #0b0b0c; color: #ecece7; font-family: ui-monospace, monospace; padding: 24px; }
+    button { background: #ffb020; border: 0; padding: 12px 16px; font-family: inherit; font-weight: 700; cursor: pointer; }
+    pre { background: #111113; border: 1px solid #26262b; padding: 14px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>combo question test · Qwen3.5-0.8B</h1>
+  <button id="run">Run</button>
+  <pre id="out">idle</pre>
+
+  <script type="module">
+    import { Wllama } from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js";
+    import WasmFromCDN from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm-from-cdn.js";
+
+    const MODELS = {
+      qwen: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf",
+      lfm: "https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf",
+    };
+    const which = new URLSearchParams(location.search).get("model") || "qwen";
+    const N = Number(new URLSearchParams(location.search).get("n") || 2);
+    const MODEL = MODELS[which];
+    const CASES = [
+      { role: "ML Engineer", resume: "CS degree (B.Tech CS), 12-week bootcamp (an online bootcamp), Kaggle medal (silver in CV), Startup internship (PayPal)" },
+      { role: "Product Manager", resume: "Unrelated major (Economics), Coding club lead (the coding club), Hackathon winner (ETHIndia), Portfolio website (a Next.js site)" },
+      { role: "Cybersecurity Analyst", resume: "Gap year (one year), CTF placement (at a college CTF), Bug bounty report (accepted upstream), 9.2 GPA (first in your branch)" },
+    ];
+
+    const out = document.getElementById("out");
+    const write = (s) => { out.textContent += "\n" + s; };
+
+    document.getElementById("run").onclick = async (e) => {
+      e.target.disabled = true;
+      out.textContent = "loading…";
+      const w = new Wllama({ default: WasmFromCDN.default });
+      const t0 = performance.now();
+      await w.loadModelFromUrl(MODEL, { n_ctx: 1536, n_batch: 128, n_gpu_layers: navigator.gpu ? 99 : 0, cache_type_k: "q8_0", cache_type_v: "q8_0" });
+      write(`LOAD OK ${Math.round(performance.now() - t0)} ms`);
+
+      for (const c of CASES) {
+        write(`\n[${c.role}] resume: ${c.resume}`);
+        for (let k = 0; k < N; k++) {
+          const t1 = performance.now();
+          const res = await w.createChatCompletion({
+            messages: [
+              { role: "system", content: "You are a sharp job interviewer. Write exactly one question, one sentence, no preamble, no quotes." },
+              { role: "user", content: `Role: ${c.role}. Resume: ${c.resume}. Write ONE interview question, max 20 words, that combines at least two of these claims. No preamble, no explanation, no quotes.` },
+            ],
+            max_tokens: 40,
+            temperature: 0.9,
+            chat_template_kwargs: { enable_thinking: false },
+          });
+          const q = (res?.choices?.[0]?.message?.content || "").replace(/\s+/g, " ").trim();
+          write(`  ${Math.round(performance.now() - t1)} ms · ${q}`);
+        }
+      }
+      write("\nDONE");
+      e.target.disabled = false;
+    };
+  </script>
+</body>
+</html>
