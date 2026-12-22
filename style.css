@@ -836,3 +836,31 @@ body::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 1p
   .boosters { grid-column: 2; grid-template-columns: 1fr; align-content: start; }
 }
 
+/* flank the interview screen: meters left, powerups right */
+@media (min-width: 980px) {
+  .game { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+  .office { grid-column: 2; grid-row: 1; }
+  .meters { grid-column: 1; grid-row: 1; align-self: start; }
+  .boosters { grid-column: 3; grid-row: 1; grid-template-columns: 1fr; align-self: start; }
+  .intent-row, .game > .hint, .log { grid-column: 1 / -1; }
+}
+
+/* more life in the cast */
+.hero-sprite { animation: heroIdle 2.8s steps(2) infinite; }
+.boss-sprite { animation: bossIdle 3.4s steps(2) infinite; }
+@keyframes heroIdle { 50% { transform: translateY(-3px); } }
+@keyframes bossIdle { 50% { transform: translateY(-2px) rotate(-1deg); } }
+
+.dlg-portrait svg { animation: portraitBob 3s steps(2) infinite; }
+@keyframes portraitBob { 50% { transform: translateY(-3px); } }
+
+.desk-paper.p1 { animation: paperFlutter 4.2s steps(2) infinite; }
+.desk-paper.p2 { animation: paperFlutter 5.1s steps(2) infinite reverse; }
+@keyframes paperFlutter { 50% { transform: rotate(-3deg) translateY(-2px); } }
+
+.dlg-text { animation: dlgIn .28s steps(3); }
+@keyframes dlgIn { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.next-btn { animation: nextPulse 1.2s steps(2) infinite; }
+@keyframes nextPulse { 50% { filter: brightness(1.35); } }
+
