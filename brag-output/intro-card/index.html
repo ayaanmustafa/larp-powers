@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=IBM+Plex+Mono&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b0b0c; }
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      display: grid;
+      place-items: center;
+      color: #ecece7;
+      background:
+        radial-gradient(900px 480px at 50% 38%, rgba(255, 176, 32, .06), transparent 65%),
+        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px),
+        #0b0b0c;
+      background-size: auto, 48px 48px, 48px 48px, auto;
+    }
+    #root::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(180deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+      pointer-events: none;
+    }
+    .stack { text-align: center; display: grid; gap: 44px; justify-items: center; z-index: 2; }
+    .logo {
+      font-family: "Press Start 2P", monospace;
+      font-size: 92px;
+      letter-spacing: .02em;
+      text-shadow: 6px 6px 0 #000, 0 0 46px rgba(255, 176, 32, .30);
+    }
+    .logo span { color: #ffb020; }
+    .tag { font-family: "VT323", monospace; font-size: 46px; color: #8a8a85; margin-top: -14px; }
+    .press {
+      font-family: "Press Start 2P", monospace;
+      font-size: 18px;
+      color: #141414;
+      background: #ffb020;
+      border: 4px solid #000;
+      box-shadow: 6px 6px 0 #000;
+      padding: 22px 34px;
+      margin-top: 16px;
+    }
+    .foot { font-family: "IBM Plex Mono", monospace; font-size: 16px; color: #55555a; letter-spacing: .18em; text-transform: uppercase; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1920" data-height="1080">
+    <div class="stack clip" data-start="0" data-duration="1" data-track-index="0">
+      <div class="logo">INTERVIEW<span>/</span>LARP</div>
+      <div class="tag">the more you larp, the less you larp</div>
+      <div class="press">PRESS START</div>
+      <div class="foot">no apis · no gpu · just vibes</div>
+    </div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["main"] = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #0b0b0c;
+      --panel: #111113;
+      --line: #35353d;
+      --ink: #ecece7;
+      --dim: #8a8a85;
+      --amber: #ffb020;
+      --good: #7ee787;
+      --bad: #ff6b5e;
+      --blue: #7aa2ff;
+      --pixel: "Press Start 2P", monospace;
+      --sans: "Space Grotesk", sans-serif;
+      --dlg: "VT323", monospace;
+      --mono: "IBM Plex Mono", monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: var(--sans);
+      background:
+        radial-gradient(1000px 500px at 15% -10%, rgba(255,176,32,.09), transparent 60%),
+        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px),
+        var(--ground);
+      background-size: auto, 48px 48px, 48px 48px, auto;
+    }
+    #root::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 90;
+      background: repeating-linear-gradient(180deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+    .scene { position: absolute; inset: 0; }
+    .center { position: absolute; inset: 0; display: grid; place-items: center; }
+
+    /* pixel chrome */
+    .px { border: 3px solid var(--line); background: var(--panel); box-shadow: 8px 8px 0 #000, inset 0 0 0 2px #101012; }
+    .gold { background: rgba(14,10,24,.95); border: 5px solid #c9a227;
+      box-shadow: 0 0 0 3px #000, 0 0 0 9px #6b5117, inset 0 0 0 3px #3a2a0e, 14px 14px 0 rgba(0,0,0,.55); }
+    .blue { background: rgba(10,14,28,.95); border: 5px solid var(--blue);
+      box-shadow: 0 0 0 3px #000, 0 0 0 9px #2b3a66, inset 0 0 0 3px #16203a, 14px 14px 0 rgba(0,0,0,.55); }
+
+    /* ---------- scene 1 ---------- */
+    .corner-brand { position: absolute; top: 64px; left: 110px; font-family: var(--pixel); font-size: 48px; color: var(--ink); letter-spacing: .04em; text-shadow: 4px 4px 0 #000; }
+    .corner-brand span { color: var(--amber); }
+    #hook-dlg { position: absolute; left: 50%; bottom: 190px; transform: translateX(-50%); width: 1280px; min-height: 300px;
+      display: flex; gap: 28px; padding: 34px 40px; }
+    .portrait { width: 150px; height: 150px; flex: 0 0 auto; background: #1a1428; border: 3px solid #6b5117; padding: 12px; }
+    .portrait svg { width: 100%; height: 100%; display: block; }
+    .dlg-name { font-family: var(--pixel); font-size: 18px; color: #e8c46a; letter-spacing: .06em; margin-bottom: 22px; }
+    .line { font-family: var(--dlg); font-size: 68px; line-height: 1.05; color: #f2ead8; }
+    .line.bad { color: var(--bad); font-family: var(--pixel); font-size: 44px; line-height: 1.6; margin-top: 10px; }
+
+    /* ---------- scene 2 ---------- */
+    .brand-small { position: absolute; top: 90px; left: 120px; font-family: var(--pixel); font-size: 22px; letter-spacing: .04em; }
+    .brand-small span { color: var(--amber); }
+    .cards { position: absolute; top: 230px; left: 120px; display: grid; gap: 22px; width: 980px; }
+    .card { display: flex; align-items: center; gap: 22px; padding: 22px 26px; }
+    .card .lbl { font-family: var(--dlg); font-size: 44px; flex: 1; }
+    .card .pts { font-family: var(--pixel); font-size: 16px; color: var(--amber); }
+    .chips { display: flex; gap: 8px; }
+    .chip { font-family: var(--mono); font-size: 16px; padding: 6px 9px; border: 2px solid #2a2a30; color: var(--dim); }
+    .chip.t { color: var(--blue); border-color: rgba(122,162,255,.35); }
+    .chip.l { color: var(--amber); border-color: rgba(255,176,32,.35); }
+    .chip.c { color: var(--good); border-color: rgba(126,231,135,.35); }
+    .chip.h { color: var(--bad); border-color: rgba(255,107,94,.35); }
+    .budget-big { position: absolute; top: 210px; right: 130px; text-align: right; }
+    .budget-big .num { font-family: var(--pixel); font-size: 120px; color: var(--amber); line-height: 1; }
+    .budget-big .cap { font-family: var(--mono); font-size: 20px; color: var(--dim); letter-spacing: .16em; text-transform: uppercase; margin-top: 14px; }
+    .caption { position: absolute; bottom: 150px; left: 120px; font-family: var(--mono); font-size: 30px; color: var(--dim); letter-spacing: .02em; }
+    .caption b { color: var(--ink); font-weight: 600; }
+
+    /* ---------- scene 3 ---------- */
+    .paper { position: absolute; left: 50%; top: 110px; transform: translateX(-50%); width: 1180px; min-height: 800px;
+      background: #ece7d8; color: #1b1b1f; padding: 48px 56px; border: 4px solid #0d0d0f; box-shadow: 14px 14px 0 #000;
+      font-family: var(--mono); }
+    .rs-name { font-family: var(--pixel); font-size: 36px; letter-spacing: .04em; }
+    .rs-contact { font-size: 18px; margin-top: 14px; color: #3a3a42; }
+    .rs-rule { border-bottom: 5px double #1b1b1f; margin: 22px 0; }
+    .rs-h { font-family: var(--pixel); font-size: 14px; border-bottom: 3px solid #1b1b1f; padding-bottom: 8px; margin: 26px 0 14px; }
+    .rs-row { font-size: 19px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 20px; }
+    .rs-row span:last-child { color: #55555a; }
+    .rs-note { margin-top: 30px; border-top: 3px dashed #1b1b1f; padding-top: 16px; font-size: 18px; font-style: italic; }
+    .rs-note b { font-style: normal; }
+    .stamp { position: absolute; right: 70px; bottom: 70px; transform: rotate(-8deg); border: 6px solid #b3261e; color: #b3261e;
+      font-family: var(--pixel); font-size: 20px; line-height: 1.7; padding: 18px 22px; text-align: center; letter-spacing: .04em; opacity: .92; }
+
+    /* ---------- scene 4 ---------- */
+    .office { position: absolute; inset: 50px 120px; border: 4px solid #2a2440; overflow: hidden;
+      background: radial-gradient(120% 80% at 50% 0%, rgba(90,60,180,.30), transparent 60%), linear-gradient(180deg, #17112b 0%, #1d1638 45%, #2a1830 100%); }
+    .win { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); width: 760px; height: 280px;
+      background: linear-gradient(180deg, #241a4a, #3b2560 55%, #5a2a56); border: 8px solid #0e0a18; box-shadow: 0 0 0 4px #3a2f57; overflow: hidden; }
+    .sky { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; }
+    .sky i { position: absolute; bottom: 0; background: #121a33; box-shadow: inset 0 0 0 3px #0a1022; }
+    .sky i::after { content: ""; position: absolute; inset: 8px 5px; background-image: radial-gradient(#ffcf6a 1.5px, transparent 2px); background-size: 10px 13px; opacity: .55; }
+    .lamp { position: absolute; top: 0; width: 8px; height: 90px; background: #0e0a18; }
+    .lamp::after { content: ""; position: absolute; left: -14px; bottom: -20px; width: 36px; height: 24px; background: #cfa6ff; box-shadow: 0 0 26px 12px rgba(180,130,255,.5); }
+    .lamp.l1 { left: 120px; } .lamp.l2 { right: 120px; }
+    .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 260px;
+      background: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,130,190,.08) 70px 73px), repeating-linear-gradient(0deg, transparent 0 34px, rgba(255,130,190,.07) 34px 37px), linear-gradient(180deg, #2a1830, #3a1f38 70%, #241428); }
+    .desk-scene { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); width: 520px; height: 330px; }
+    .iv { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); }
+    .iv svg { width: 210px; height: 210px; display: block; filter: drop-shadow(0 8px 0 rgba(0,0,0,.5)); }
+    .desk { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 470px; height: 170px; }
+    .desk .mon { position: absolute; left: 54px; top: -34px; width: 116px; height: 76px; background: #141b2e; border: 6px solid #0c1020; }
+    .desk .mon::after { content: ""; position: absolute; left: 40px; top: 76px; width: 28px; height: 14px; background: #0c1020; }
+    .desk .paper1 { position: absolute; left: 210px; top: 26px; width: 52px; height: 34px; background: #d9d9cf; transform: rotate(-6deg); }
+    .desk .top { position: absolute; left: 0; bottom: 56px; width: 100%; height: 22px; background: #3b2a4e; border: 3px solid #1d1228; }
+    .desk .front { position: absolute; left: 16px; bottom: 0; width: calc(100% - 32px); height: 60px; background: #2c1d3b; border: 3px solid #1d1228; }
+    .qbox { position: absolute; left: 40px; bottom: 500px; width: 860px; padding: 24px 30px; min-height: 130px; }
+    .qbox .dlg-name { font-size: 15px; margin-bottom: 12px; }
+    .qbox .txt { font-family: var(--dlg); font-size: 40px; color: #f2ead8; }
+    .abox { position: absolute; left: 50px; bottom: 330px; width: 780px; padding: 20px 26px; min-height: 90px; }
+    .abox .txt { font-family: var(--dlg); font-size: 34px; color: #dfe8ff; white-space: normal; overflow: hidden; }
+    .hud { position: absolute; top: 26px; left: 26px; right: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .hud .panel { padding: 16px 18px; }
+    .hud .lab { font-family: var(--pixel); font-size: 12px; color: var(--dim); display: flex; justify-content: space-between; margin-bottom: 10px; letter-spacing: .04em; }
+    .hud .track { height: 14px; background: #1e1e22; overflow: hidden; }
+    .hud .track i { display: block; height: 100%; width: 20%; }
+    #trust-fill { background: linear-gradient(90deg, #2f6b3a, var(--good)); }
+    #larp-fill { background: linear-gradient(90deg, #9a6b00, var(--amber)); width: 38%; }
+    .pips { letter-spacing: .3em; color: var(--bad); font-size: 22px; }
+    .buffs { position: absolute; right: 26px; top: 190px; display: grid; gap: 12px; width: 320px; }
+    .buff { font-family: var(--pixel); font-size: 11px; line-height: 1.7; padding: 14px 16px; color: var(--amber); border: 3px solid rgba(255,176,32,.4); background: rgba(10,8,18,.9); }
+    .buff small { display: block; font-family: var(--mono); font-size: 14px; color: var(--dim); margin-top: 6px; }
+    .verdict { position: absolute; left: 120px; bottom: 220px; font-family: var(--pixel); font-size: 14px; color: var(--good); border: 3px solid #2f6b3a; background: rgba(126,231,135,.08); padding: 14px 18px; }
+
+#pip1 .on { opacity: 0; }
+#pip1 .off { opacity: 1; }
+
+    /* ---------- scene 5 ---------- */
+    .endings { position: absolute; inset: 0; display: grid; place-items: center; }
+    .endings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; width: 1300px; }
+    .ending { padding: 46px 40px; text-align: center; font-family: var(--pixel); font-size: 26px; line-height: 1.7; border: 4px solid var(--line); background: var(--panel); box-shadow: 10px 10px 0 #000; }
+    .ending small { display: block; font-family: var(--mono); font-size: 17px; color: var(--dim); margin-top: 16px; }
+    .ending.good { border-color: var(--good); color: var(--good); }
+    .ending.bad { color: var(--bad); border-color: rgba(255,107,94,.5); }
+    .ending.hero { border-color: var(--amber); color: var(--amber); box-shadow: 0 0 0 6px rgba(255,176,32,.15), 10px 10px 0 #000; }
+    .ending-cap { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 24px; color: var(--dim); letter-spacing: .16em; text-transform: uppercase; }
+
+    /* ---------- scene 6 ---------- */
+    .logo-wrap { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+    .logo { font-family: var(--pixel); font-size: 92px; letter-spacing: .02em; text-shadow: 6px 6px 0 #000, 0 0 40px rgba(255,176,32,.35); }
+    .logo span { color: var(--amber); }
+    .tag2 { font-family: var(--dlg); font-size: 44px; color: var(--dim); margin-top: 34px; }
+    .url { font-family: var(--mono); font-size: 24px; color: #9a9a9f; margin-top: 40px; letter-spacing: .08em; }
+    .built { font-family: var(--mono); font-size: 18px; color: #9a9a9f; margin-top: 16px; letter-spacing: .14em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+
+    <!-- S1 hook -->
+    <div class="scene clip" id="s1" data-start="0" data-duration="3.2" data-track-index="0">
+      <div class="corner-brand" data-layout-ignore>INTERVIEW<span>/</span>LARP</div>
+      <div id="hook-dlg" class="gold">
+        <div class="portrait">
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="1" y="0" width="3" height="1" fill="#ff6b5e"/><rect x="2" y="1" width="2" height="3" fill="#ff6b5e"/>
+            <rect x="12" y="0" width="3" height="1" fill="#ff6b5e"/><rect x="12" y="1" width="2" height="3" fill="#ff6b5e"/>
+            <rect x="4" y="2" width="8" height="1" fill="#b9b9b3"/><rect x="5" y="3" width="6" height="5" fill="#d9a879"/>
+            <rect x="5" y="4" width="2" height="1" fill="#1b1b1f"/><rect x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
+            <rect x="7" y="4" width="2" height="1" fill="#7aa2ff"/><rect x="5" y="5" width="2" height="1" fill="#7aa2ff"/><rect x="9" y="5" width="2" height="1" fill="#7aa2ff"/>
+            <rect x="7" y="6" width="2" height="1" fill="#7a2b24"/>
+            <rect x="3" y="8" width="10" height="5" fill="#2a2a30"/><rect x="7" y="8" width="2" height="5" fill="#ecece7"/><rect x="7" y="9" width="2" height="2" fill="#ff6b5e"/>
+          </svg>
+        </div>
+        <div>
+          <div class="dlg-name" data-layout-ignore>THE INTERVIEWER</div>
+          <div class="line" id="hook1">Land the job.</div>
+          <div class="line bad" id="hook2">You don't have the skills.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2 builder -->
+    <div class="scene clip" id="s2" data-start="3.2" data-duration="4" data-track-index="0">
+      <div class="brand-small" data-layout-ignore>INTERVIEW<span>/</span>LARP</div>
+      <div class="cards">
+        <div class="card px" id="c1"><span class="lbl">CS degree</span><span class="pts" data-layout-ignore>18 pts</span><span class="chips"><i class="chip t" data-layout-ignore>T+10</i><i class="chip l" data-layout-ignore>L+4</i><i class="chip c" data-layout-ignore>C2</i><i class="chip h" data-layout-ignore>H1</i></span></div>
+        <div class="card px" id="c2"><span class="lbl">Kaggle medal</span><span class="pts" data-layout-ignore>10 pts</span><span class="chips"><i class="chip t" data-layout-ignore>T+8</i><i class="chip l" data-layout-ignore>L+7</i><i class="chip c" data-layout-ignore>C1</i><i class="chip h" data-layout-ignore>H1</i></span></div>
+        <div class="card px" id="c3"><span class="lbl">"Expert" in 7 languages</span><span class="pts" data-layout-ignore>8 pts</span><span class="chips"><i class="chip t" data-layout-ignore>T+0</i><i class="chip l" data-layout-ignore>L+14</i><i class="chip c" data-layout-ignore>C0</i><i class="chip h" data-layout-ignore>H3</i></span></div>
+      </div>
+      <div class="budget-big"><div class="num" id="budget-num">50</div><div class="cap">points left</div></div>
+      <div class="caption"><b>8 roles</b> · 50-point resume</div>
+    </div>
+
+    <!-- S3 resume -->
+    <div class="scene clip" id="s3" data-start="7.2" data-duration="4" data-track-index="0">
+      <div class="paper" id="paper">
+        <div class="rs-name">RIYA SHARMA</div>
+        <div class="rs-contact" data-layout-ignore>Banjara Hills, Pune, India · riya.sharma@example.com · +91 99534 64157</div>
+        <div class="rs-rule"></div>
+        <div class="rs-h" data-layout-ignore>EXPERIENCE</div>
+        <div class="rs-row r1" data-layout-ignore><span>Startup internship</span><span>PayPal · 2025</span></div>
+        <div class="rs-row r2" data-layout-ignore><span>Open-source commits</span><span>a PyTorch library · 2025</span></div>
+        <div class="rs-h" data-layout-ignore>EDUCATION</div>
+        <div class="rs-row r3" data-layout-ignore><span>CS degree</span><span>B.Tech CS</span></div>
+        <div class="rs-h" data-layout-ignore>SKILLS</div>
+        <div class="rs-row r4" data-layout-ignore><span>Python · TypeScript · Git · Prompting</span><span></span></div>
+        <div class="rs-note" data-layout-ignore>remember your resume. it is regenerated every run: <b>name, address, companies, details.</b></div>
+        <div class="stamp" id="stamp" data-layout-ignore>INCORRECT<br>INFORMATION<br>LOSES POINTS</div>
+      </div>
+    </div>
+
+    <!-- S4 the room -->
+    <div class="scene clip" id="s4" data-start="11.2" data-duration="6" data-track-index="0">
+      <div class="office">
+        <div class="win"><div class="sky"><i style="left:3%;width:9%;height:70px"></i><i style="left:14%;width:7%;height:110px"></i><i style="left:23%;width:11%;height:84px"></i><i style="left:37%;width:8%;height:130px"></i><i style="left:48%;width:12%;height:94px"></i><i style="left:63%;width:7%;height:118px"></i><i style="left:72%;width:11%;height:76px"></i><i style="left:86%;width:12%;height:104px"></i></div></div>
+        <div class="lamp l1"></div><div class="lamp l2"></div>
+        <div class="floor"></div>
+        <div class="desk-scene">
+          <div class="iv">
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+              <rect x="1" y="0" width="3" height="1" fill="#ff6b5e"/><rect x="2" y="1" width="2" height="3" fill="#ff6b5e"/>
+              <rect x="12" y="0" width="3" height="1" fill="#ff6b5e"/><rect x="12" y="1" width="2" height="3" fill="#ff6b5e"/>
+              <rect x="4" y="2" width="8" height="1" fill="#b9b9b3"/><rect x="5" y="3" width="6" height="5" fill="#d9a879"/>
+              <rect x="5" y="4" width="2" height="1" fill="#1b1b1f"/><rect x="9" y="4" width="2" height="1" fill="#1b1b1f"/>
+              <rect x="7" y="4" width="2" height="1" fill="#7aa2ff"/><rect x="5" y="5" width="2" height="1" fill="#7aa2ff"/><rect x="9" y="5" width="2" height="1" fill="#7aa2ff"/>
+              <rect x="7" y="6" width="2" height="1" fill="#7a2b24"/>
+              <rect x="3" y="8" width="10" height="5" fill="#2a2a30"/><rect x="7" y="8" width="2" height="5" fill="#ecece7"/><rect x="7" y="9" width="2" height="2" fill="#ff6b5e"/>
+            </svg>
+          </div>
+          <div class="desk"><div class="mon"></div><div class="paper1"></div><div class="top"></div><div class="front"></div></div>
+        </div>
+
+        <div class="hud">
+          <div class="panel px"><div class="lab" data-layout-ignore><span>TRUST</span><span id="trust-num">20 / 100</span></div><div class="track"><i id="trust-fill"></i></div></div>
+          <div class="panel px"><div class="lab" data-layout-ignore><span>LARP · COMPOSURE</span><span id="larp-num">38</span></div><div class="track"><i id="larp-fill"></i></div></div>
+        </div>
+        <div class="pips" style="position:absolute;top:150px;left:44px" data-layout-ignore>HEAT <span id="pip1"><span class="off">○</span><span class="on">●</span></span> ○ ○</div>
+
+        <div class="dlg gold qbox" id="qbox">
+          <div class="dlg-name" data-layout-ignore>THE INTERVIEWER</div>
+          <div class="txt" id="qtext">How do you know your model is actually better?</div>
+        </div>
+        <div class="dlg blue abox" id="abox">
+          <div class="dlg-name" style="color:#9db8ff" data-layout-ignore>YOU · CANDIDATE</div>
+          <div class="txt" id="atext">I built an eval set from 400 logs and cut p95 to 480ms.</div>
+        </div>
+
+        <div class="buffs">
+          <div class="buff" id="b1" data-layout-ignore>CHARISMATIC SMILE<small data-layout-ignore>10 LARP · +8 trust</small></div>
+          <div class="buff" id="b2" data-layout-ignore>IMPROVED POSTURE<small data-layout-ignore>12 LARP · −1 heat</small></div>
+          <div class="buff" id="b3" data-layout-ignore>FIRM HANDSHAKE<small data-layout-ignore>15 LARP · next answer higher</small></div>
+          <div class="buff" id="b4" data-layout-ignore>COME CLEAN<small data-layout-ignore>12 LARP · −1 heat · +3 trust</small></div>
+        </div>
+
+        <div class="verdict" id="verdict" data-layout-ignore>Solid · +18 trust · −3 LARP</div>
+      </div>
+    </div>
+
+    <!-- S5 endings -->
+    <div class="scene clip" id="s5" data-start="17.2" data-duration="4" data-track-index="0">
+      <div class="endings-cap" data-layout-ignore>four ways this ends</div>
+      <div class="endings">
+        <div class="endings-grid">
+          <div class="ending good" id="e1" data-layout-ignore>OFFER LETTER<small data-layout-ignore>trust 100 · nobody checked the repo</small></div>
+          <div class="ending bad" id="e2" data-layout-ignore>EXPOSED<small data-layout-ignore>heat 3 · the staring starts</small></div>
+          <div class="ending bad" id="e3" data-layout-ignore>FROZEN UP<small data-layout-ignore>composure 0 · silence did the interview</small></div>
+          <div class="ending hero" id="e4" data-layout-ignore>WE'LL KEEP YOUR RESUME<small data-layout-ignore>the classic polite no</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S6 logo -->
+    <div class="scene clip" id="s6" data-start="21.2" data-duration="3.8" data-track-index="0">
+      <div class="logo-wrap">
+        <div>
+          <div class="logo" id="logo">INTERVIEW<span>/</span>LARP</div>
+          <div class="tag2" id="tag2">the more you larp, the less you larp</div>
+          <div class="url" id="url" data-layout-ignore>ayaanmustafa.github.io/larp-powers</div>
+          <div class="built" id="built" data-layout-ignore>built at LARPATHON 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- audio: game theme + game-style sfx -->
+    <audio id="music" data-start="0" data-duration="25" data-track-index="10" data-volume="0.32" src="assets/music/game-theme.wav"></audio>
+    <audio data-start="0.45" data-duration="1" data-track-index="11" data-volume="0.25" src="assets/sfx/key.wav"></audio>
+    <audio data-start="0.75" data-duration="1" data-track-index="12" data-volume="0.22" src="assets/sfx/key.wav"></audio>
+    <audio data-start="1.05" data-duration="1" data-track-index="13" data-volume="0.25" src="assets/sfx/key.wav"></audio>
+    <audio data-start="1.62" data-duration="1" data-track-index="14" data-volume="0.75" src="assets/sfx/hit.wav"></audio>
+    <audio data-start="3.35" data-duration="1" data-track-index="15" data-volume="0.55" src="assets/sfx/card.wav"></audio>
+    <audio data-start="3.65" data-duration="1" data-track-index="16" data-volume="0.5" src="assets/sfx/card.wav"></audio>
+    <audio data-start="3.95" data-duration="1" data-track-index="17" data-volume="0.55" src="assets/sfx/card.wav"></audio>
+    <audio data-start="7.45" data-duration="1" data-track-index="18" data-volume="0.45" src="assets/sfx/card.wav"></audio>
+    <audio data-start="9.85" data-duration="1" data-track-index="19" data-volume="0.8" src="assets/sfx/stamp.wav"></audio>
+    <audio data-start="11.4" data-duration="1" data-track-index="20" data-volume="0.55" src="assets/sfx/gain.wav"></audio>
+    <audio data-start="12.6" data-duration="1" data-track-index="21" data-volume="0.2" src="assets/sfx/key.wav"></audio>
+    <audio data-start="13.0" data-duration="1" data-track-index="22" data-volume="0.2" src="assets/sfx/key.wav"></audio>
+    <audio data-start="13.4" data-duration="1" data-track-index="23" data-volume="0.2" src="assets/sfx/key.wav"></audio>
+    <audio data-start="14.1" data-duration="1" data-track-index="24" data-volume="0.4" src="assets/sfx/boost.wav"></audio>
+    <audio data-start="15.55" data-duration="1" data-track-index="25" data-volume="0.55" src="assets/sfx/gain.wav"></audio>
+    <audio data-start="18.2" data-duration="1" data-track-index="26" data-volume="0.6" src="assets/sfx/fail.wav"></audio>
+    <audio data-start="21.6" data-duration="1" data-track-index="27" data-volume="0.7" src="assets/sfx/bell.wav"></audio>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // S1 hook 0-3.2
+    tl.fromTo("#hook-dlg", { y: 80 }, { y: 0, duration: 0.3, ease: "steps(4)" }, 0.05);
+    tl.fromTo("#hook1", { opacity: 1 }, { opacity: 1, duration: 0.05 }, 0.42);
+    tl.fromTo("#hook2", { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.1, ease: "steps(3)" }, 1.65);
+    tl.fromTo("#hook-dlg", { x: 0 }, { x: 10, duration: 0.05, yoyo: true, repeat: 3, ease: "steps(1)" }, 1.68);
+    tl.to("#s1", { opacity: 0, duration: 0.1, ease: "steps(2)" }, 3.1);
+
+    // S2 builder 3.2-7.2
+    tl.fromTo("#c1", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "steps(4)" }, 3.35);
+    tl.fromTo("#c2", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "steps(4)" }, 3.65);
+    tl.fromTo("#c3", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "steps(4)" }, 3.95);
+    const budget = { v: 50 };
+    tl.to(budget, { v: 14, duration: 1.1, ease: "steps(8)", onUpdate: () => { document.getElementById("budget-num").textContent = Math.round(budget.v); } }, 3.5);
+    tl.fromTo(".budget-big", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 3.4);
+    tl.fromTo(".caption", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "steps(3)" }, 4.3);
+    tl.to("#s2", { opacity: 0, duration: 0.1 }, 7.1);
+
+    // S3 resume 7.2-11.2
+    tl.fromTo("#paper", { y: 260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "steps(5)" }, 7.3);
+    tl.fromTo(".rs-row", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.18, stagger: 0.14, ease: "steps(3)" }, 7.75);
+    tl.fromTo("#stamp", { scale: 2.4, opacity: 0, rotate: -20 }, { scale: 1, opacity: 1, rotate: -8, duration: 0.12, ease: "steps(2)" }, 9.4);
+    tl.to("#paper", { x: -8, duration: 0.05, yoyo: true, repeat: 3, ease: "steps(1)" }, 9.45);
+    tl.to("#s3", { opacity: 0, duration: 0.1 }, 11.1);
+
+    // S4 room 11.2-17.2
+    tl.fromTo(".office", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.25, ease: "steps(3)" }, 11.25);
+    tl.fromTo("#qbox", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: "steps(4)" }, 11.45);
+    tl.fromTo("#abox", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "steps(3)" }, 12.5);
+    tl.fromTo("#atext", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.1, ease: "steps(18)" }, 12.7);
+    tl.to("#trust-fill", { width: "38%", duration: 0.8, ease: "steps(6)" }, 14.2);
+    const trustV = { v: 20 };
+    tl.to(trustV, { v: 38, duration: 0.8, ease: "steps(6)", onUpdate: () => { document.getElementById("trust-num").textContent = Math.round(trustV.v) + " / 100"; } }, 14.2);
+    tl.to("#larp-fill", { width: "34%", duration: 0.5, ease: "steps(4)" }, 14.3);
+    const larpV = { v: 38 };
+    tl.to(larpV, { v: 34, duration: 0.5, ease: "steps(4)", onUpdate: () => { document.getElementById("larp-num").textContent = Math.round(larpV.v); } }, 14.3);
+    tl.to("#pip1 .on", { opacity: 1, duration: 0.05 }, 14.6);
+    tl.to("#pip1 .off", { opacity: 0, duration: 0.05 }, 14.6);
+    tl.fromTo("#b1", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.15, ease: "steps(3)" }, 14.1);
+    tl.fromTo("#b2", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.15, ease: "steps(3)" }, 14.5);
+    tl.fromTo("#b3", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.15, ease: "steps(3)" }, 14.9);
+    tl.fromTo("#b4", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.15, ease: "steps(3)" }, 15.3);
+    tl.fromTo("#verdict", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: "steps(3)" }, 15.6);
+    tl.to("#s4", { opacity: 0, duration: 0.12 }, 17.05);
+
+    // S5 endings 17.2-21.2
+    tl.fromTo("#e1", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "steps(3)" }, 17.35);
+    tl.fromTo("#e2", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "steps(3)" }, 17.8);
+    tl.fromTo("#e3", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "steps(3)" }, 18.25);
+    tl.fromTo("#e4", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "steps(3)" }, 18.7);
+    tl.to(".endings-grid", { scale: 1.03, duration: 0.2, yoyo: true, repeat: 1, ease: "steps(2)" }, 20.1);
+    tl.to("#s5", { opacity: 0, duration: 0.12 }, 21.05);
+
+    // S6 logo 21.2-25
+    tl.fromTo("#logo", { scale: 1.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "steps(4)" }, 21.4);
+    tl.fromTo("#tag2", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: "steps(3)" }, 21.9);
+    tl.fromTo("#url", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 22.4);
+    tl.fromTo("#built", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 22.8);
+    tl.to("#logo", { textShadow: "6px 6px 0 #000, 0 0 60px rgba(255,176,32,.6)", duration: 0.4, yoyo: true, repeat: 1 }, 23.2);
+
+    window.__timelines["main"] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

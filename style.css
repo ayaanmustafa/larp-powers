@@ -1116,6 +1116,21 @@ main { max-width: 1080px; }
 .job-title { font-size: 11px; }
 .job-blurb { font-size: 19px; }
 
+.pick { margin: 0 0 30px; display: grid; gap: 10px; }
+.model-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.model-btn {
+  font-family: "Press Start 2P", var(--mono);
+  font-size: 9px;
+  padding: 10px 12px;
+  background: var(--panel);
+  color: var(--dim);
+  border: 2px solid var(--line);
+  cursor: pointer;
+}
+.model-btn:hover { border-color: #4a4a52; color: var(--ink); }
+.model-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(255, 176, 32, .08); }
+.device-cap { font-family: var(--mono); font-size: 10.5px; color: #66666b; letter-spacing: .02em; }
+
 @media (max-width: 860px) {
   .builder-grid { grid-template-columns: 1fr; }
   .resume-side { position: static; }

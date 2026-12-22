@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "historyId": "171b6b3c-ebc5-45cd-9fe5-edda154b6f98",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\171b6b3c-ebc5-45cd-9fe5-edda154b6f98\\blobs\\72\\729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "CLAUDE.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\171b6b3c-ebc5-45cd-9fe5-edda154b6f98\\blobs\\72\\729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\171b6b3c-ebc5-45cd-9fe5-edda154b6f98\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "6d50d82b8258fea8eb5bcbf62be7d4214ebbd6646e4cc88e991be5e05f03d96d",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\171b6b3c-ebc5-45cd-9fe5-edda154b6f98\\blobs\\6d\\6d50d82b8258fea8eb5bcbf62be7d4214ebbd6646e4cc88e991be5e05f03d96d"
+    },
+    "meta.json": {
+      "hash": "069d572adcca8c63690c2f1ca7900aa5889d7246d29c9904c85dd42bc028adc9",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\171b6b3c-ebc5-45cd-9fe5-edda154b6f98\\blobs\\06\\069d572adcca8c63690c2f1ca7900aa5889d7246d29c9904c85dd42bc028adc9"
+    },
+    "package.json": {
+      "hash": "151823c8b337f505ba7244434341dcc88076432c5b4d7f16f6f63292c0605772",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\171b6b3c-ebc5-45cd-9fe5-edda154b6f98\\blobs\\15\\151823c8b337f505ba7244434341dcc88076432c5b4d7f16f6f63292c0605772"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "55b303e4-9432-41fa-b0c7-841dd6b00383-1"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "55b303e4-9432-41fa-b0c7-841dd6b00383-0",
+        "image": "C:\\Users\\DELL\\larpathon\\larp-powers\\brag-output\\intro-card\\.hyperframes\\artifacts\\snapshots\\2b877880-3210-406f-be90-c2f215b9dc8c\\frame-00-at-0s.png",
+        "time": 0,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797963862025,
+        "contentHash": "4364bfe1f12eca386c89a902d1a2975202c70099d26858e9dcad4eb1ab351576",
+        "revision": null,
+        "inputFingerprint": "e844d0533ac2b4e47cc47479c575ab532f3a3435901da58c0002f8d881eaf136",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "55b303e4-9432-41fa-b0c7-841dd6b00383-1",
+        "image": "C:\\Users\\DELL\\larpathon\\larp-powers\\brag-output\\intro-card\\.hyperframes\\artifacts\\snapshots\\2b877880-3210-406f-be90-c2f215b9dc8c\\frame-01-at-0.95s.png",
+        "time": 0.95,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797963862025,
+        "contentHash": "4364bfe1f12eca386c89a902d1a2975202c70099d26858e9dcad4eb1ab351576",
+        "revision": null,
+        "inputFingerprint": "e844d0533ac2b4e47cc47479c575ab532f3a3435901da58c0002f8d881eaf136",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  }
+}

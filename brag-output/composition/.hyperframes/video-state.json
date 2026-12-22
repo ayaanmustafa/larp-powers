@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "historyId": "c51382d5-3774-4cd4-958d-df8b9b13b073",
+  "currentRevision": "4b2ff6d0-743a-41de-b0b3-889cb821a973",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\72\\729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "CLAUDE.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\72\\729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "assets/sfx/bell.wav": {
+      "hash": "a55b3bab9a55abf2f508c35c63684b4418547866ab2f70d80da3fb4c3be32dca",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\a5\\a55b3bab9a55abf2f508c35c63684b4418547866ab2f70d80da3fb4c3be32dca"
+    },
+    "assets/sfx/boost.wav": {
+      "hash": "b18c41b923859eac400f03c5802f90d98ad51d93cca81ad382cce0d602d49912",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\b1\\b18c41b923859eac400f03c5802f90d98ad51d93cca81ad382cce0d602d49912"
+    },
+    "assets/sfx/card.wav": {
+      "hash": "3e6955fb0f63a7e8d4feae200d7fb7c0438a70a56145693ef9d890dda1e13c99",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\3e\\3e6955fb0f63a7e8d4feae200d7fb7c0438a70a56145693ef9d890dda1e13c99"
+    },
+    "assets/sfx/fail.wav": {
+      "hash": "82d6fb16fd2e2d0aa4d2715a3e396afb90b4d2891aa2d14dfd7f74dbe9b66c9b",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\82\\82d6fb16fd2e2d0aa4d2715a3e396afb90b4d2891aa2d14dfd7f74dbe9b66c9b"
+    },
+    "assets/sfx/gain.wav": {
+      "hash": "f5b4ada4808eeb8e7869d202e360e480461dc43c17ede4c6ba698cf985ef19f3",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\f5\\f5b4ada4808eeb8e7869d202e360e480461dc43c17ede4c6ba698cf985ef19f3"
+    },
+    "assets/sfx/hit.wav": {
+      "hash": "331dd91b03a4330d31cdd058f126eb0e6ed1a311abbe35123bb0fc29a8ce1e9f",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\33\\331dd91b03a4330d31cdd058f126eb0e6ed1a311abbe35123bb0fc29a8ce1e9f"
+    },
+    "assets/sfx/key.wav": {
+      "hash": "a9a0e058f5fe03d113e16d2a262fed380af40d8db1c1aa5a0a9be1cf2c502d8c",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\a9\\a9a0e058f5fe03d113e16d2a262fed380af40d8db1c1aa5a0a9be1cf2c502d8c"
+    },
+    "assets/sfx/stamp.wav": {
+      "hash": "ae86283f0f22b2c51886127a1f755390b72e889a630944d8d920c76b2c3c3856",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\ae\\ae86283f0f22b2c51886127a1f755390b72e889a630944d8d920c76b2c3c3856"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "cd950305347d8b2455f3b12d91f9c403bdc12a25a6a2e7254060d77addf2ca30",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\cd\\cd950305347d8b2455f3b12d91f9c403bdc12a25a6a2e7254060d77addf2ca30"
+    },
+    "meta.json": {
+      "hash": "35e6d20e0986c851fed6220edab1f354e534488e8526299d8471ae90a3f8cde7",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\35\\35e6d20e0986c851fed6220edab1f354e534488e8526299d8471ae90a3f8cde7"
+    },
+    "package.json": {
+      "hash": "1bf95c25f0ff7b1c1ba55d183bc33e22074c57207dc2a87e48de899184c21681",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\1b\\1bf95c25f0ff7b1c1ba55d183bc33e22074c57207dc2a87e48de899184c21681"
+    },
+    "assets/music/game-theme.wav": {
+      "hash": "c320e3abba391a17fb7da5aae94137ced7794f860a105ecfaaff8dad0cb6b4be",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\c3\\c320e3abba391a17fb7da5aae94137ced7794f860a105ecfaaff8dad0cb6b4be"
+    },
+    "fix-text.mjs": {
+      "hash": "be932639d527436cd1a2700580d58330d92ec458689accf8ae35a89438087bf3",
+      "content": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\be\\be932639d527436cd1a2700580d58330d92ec458689accf8ae35a89438087bf3"
+    }
+  },
+  "revisions": {
+    "5eda7d86-a63b-4566-b727-ea2112798734": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797962739553,
+      "endedAt": 1797962739589,
+      "files": {
+        "fix-text.mjs": {
+          "before": null,
+          "after": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\0b\\0be55d1cf783a7a5d2f6b7daaaf95c2d1a19af5b1b49d5bdd8dc1a395bb156fd"
+        },
+        "index.html": {
+          "before": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\8c\\8c957a629689a0c4ccfe667f2a2cdf73046ca000c79de96759a2065b60fe6aca",
+          "after": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\f7\\f7ff22f1b769620f402ad2aa2122995b4dacba510183440ddb91d67345206308"
+        }
+      }
+    },
+    "209fe78d-b7d4-423e-bec8-bc6108c7a312": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797962786237,
+      "endedAt": 1797962786260,
+      "files": {
+        "fix-text.mjs": {
+          "before": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\0b\\0be55d1cf783a7a5d2f6b7daaaf95c2d1a19af5b1b49d5bdd8dc1a395bb156fd",
+          "after": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\be\\be932639d527436cd1a2700580d58330d92ec458689accf8ae35a89438087bf3"
+        },
+        "index.html": {
+          "before": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\f7\\f7ff22f1b769620f402ad2aa2122995b4dacba510183440ddb91d67345206308",
+          "after": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\d2\\d2871328855c6ef1ac1711132e60f3356a93b0fed32e795dec5de3ea9588be20"
+        }
+      }
+    },
+    "ec16739c-ef9c-4e48-87e4-4a3513a2b2a7": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797962993957,
+      "endedAt": 1797962993959,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\d2\\d2871328855c6ef1ac1711132e60f3356a93b0fed32e795dec5de3ea9588be20",
+          "after": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\74\\7474385adb6a18faf78a20445feff5bcfb4e621301f8be45e3b9fefaee920b98"
+        }
+      }
+    },
+    "4b2ff6d0-743a-41de-b0b3-889cb821a973": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797963139501,
+      "endedAt": 1797963139503,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\74\\7474385adb6a18faf78a20445feff5bcfb4e621301f8be45e3b9fefaee920b98",
+          "after": "C:\\Users\\DELL\\.cache\\hyperframes\\history\\c51382d5-3774-4cd4-958d-df8b9b13b073\\blobs\\cd\\cd950305347d8b2455f3b12d91f9c403bdc12a25a6a2e7254060d77addf2ca30"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "e5102482-6d81-4c55-accd-aa607a714b61"
+    },
+    "revisions": {
+      "5eda7d86-a63b-4566-b727-ea2112798734": [
+        {
+          "id": "06b22bd1-db78-469e-8fc8-607804ad1404",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797962747926,
+          "contentHash": "5154ab0376046df848b2ba4a0e2494277f2a826a2ee8d706dc7bf709b1d66536",
+          "revision": "5eda7d86-a63b-4566-b727-ea2112798734",
+          "inputFingerprint": "d3b8685dbe72fcea2cacb74aaab8dbecb2b7ed4227268c8c6e36efd86dfb3413",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "e6f547fc-60bf-4304-af6c-e4a4145a20a4"
+        }
+      ],
+      "209fe78d-b7d4-423e-bec8-bc6108c7a312": [
+        {
+          "id": "451bde0c-1ffb-4cec-926c-0ce11cc10b4a",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797962795171,
+          "contentHash": "197ddac1706b9f70ef2ac1ab06c3f2d80ee28a98142ffb1ce6b7322f9067a675",
+          "revision": "209fe78d-b7d4-423e-bec8-bc6108c7a312",
+          "inputFingerprint": "06029fee1d482a2a24839edf33120c8baef5ad04d23c0f46632f90cf2d4721f4",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "e6f547fc-60bf-4304-af6c-e4a4145a20a4"
+        },
+        {
+          "id": "19a8f4e6-6935-46c7-abc5-94d7f25c601d",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797962825779,
+          "contentHash": "197ddac1706b9f70ef2ac1ab06c3f2d80ee28a98142ffb1ce6b7322f9067a675",
+          "revision": "209fe78d-b7d4-423e-bec8-bc6108c7a312",
+          "inputFingerprint": "06029fee1d482a2a24839edf33120c8baef5ad04d23c0f46632f90cf2d4721f4",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "e6f547fc-60bf-4304-af6c-e4a4145a20a4"
+        },
+        {
+          "id": "651cb777-9437-4476-86c7-4a7308e6018f",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1797962914132,
+          "contentHash": "197ddac1706b9f70ef2ac1ab06c3f2d80ee28a98142ffb1ce6b7322f9067a675",
+          "revision": "209fe78d-b7d4-423e-bec8-bc6108c7a312",
+          "inputFingerprint": "06029fee1d482a2a24839edf33120c8baef5ad04d23c0f46632f90cf2d4721f4",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "e6f547fc-60bf-4304-af6c-e4a4145a20a4"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "e5102482-6d81-4c55-accd-aa607a714b61",
+        "scope": "project",
+        "report": "C:\\Users\\DELL\\larpathon\\larp-powers\\brag-output\\composition\\.hyperframes\\artifacts\\checks\\e5102482-6d81-4c55-accd-aa607a714b61.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1797962640158,
+        "contentHash": "dcaf8dcef1ac299d8200f1de4877e1e83e57c17d219e2dd1565639630067a9d4",
+        "revision": null,
+        "inputFingerprint": "274b829dd43a60fb6c7c9c391486c2987c62c5f485d0525844d1d391a1b2668f",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "8e21230b-7c6f-494f-9cf4-4ed22942e1f8",
+      "completedAt": 1797963203093,
+      "output": "C:\\Users\\DELL\\larpathon\\larp-powers\\brag-output\\composition\\renders\\composition_2026-12-22_23-42-16.mp4",
+      "status": "completed",
+      "revision": "4b2ff6d0-743a-41de-b0b3-889cb821a973"
+    },
+    "retainedRevisions": [
+      "4b2ff6d0-743a-41de-b0b3-889cb821a973",
+      "ec16739c-ef9c-4e48-87e4-4a3513a2b2a7"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

@@ -1,0 +1,5 @@
+Interview LARP: build the resume, bluff the interviewer, and try not to notice that LARPing is also how you run out of it. The more you LARP, the less you LARP.
+
+Live: https://ayaanmustafa.github.io/larp-powers/
+Repo: https://github.com/ayaanmustafa/larp-powers
+Built at LARPATHON 2026.

@@ -1,17 +1,32 @@
 import { Wllama } from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js";
 import WasmFromCDN from "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm-from-cdn.js";
 
-// wllama = llama.cpp in WASM. Smallest model first for this weak CPU.
-const MODELS = [
-  {
-    id: "Qwen3.5-0.8B",
-    url: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf",
-  },
-  {
-    id: "LFM2.5-230M",
-    url: "https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf",
-  },
+// Device tier decides the default interviewer. Manual choice overrides it.
+const MODELS = {
+  qwen2b: { id: "Qwen3.5-2B", url: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf" },
+  qwen08: { id: "Qwen3.5-0.8B", url: "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf" },
+  lfm: { id: "LFM2.5-230M", url: "https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf" },
+};
+const MODEL_OPTIONS = [
+  { id: "auto", label: "AUTO" },
+  { id: "qwen2b", label: "QWEN 2B" },
+  { id: "qwen08", label: "QWEN 0.8B" },
+  { id: "lfm", label: "LFM 230M" },
 ];
+let modelChoice = "auto";
+try { modelChoice = localStorage.getItem("il_model") || "auto"; } catch {}
+
+function detectTier() {
+  const cores = navigator.hardwareConcurrency || 2;
+  const mem = navigator.deviceMemory || 4;
+  return navigator.gpu && cores >= 8 && mem >= 8 ? "high" : "standard";
+}
+
+function modelOrder() {
+  const tier = detectTier();
+  const primary = modelChoice === "auto" ? (tier === "high" ? "qwen2b" : "qwen08") : modelChoice;
+  return [...new Set([primary, "qwen08", "lfm"])].map((k) => MODELS[k]);
+}
 
 const MAX_Q = 5;
 const BUDGET = 50;
@@ -495,7 +510,7 @@ async function loadModel() {
 
   loadingPromise = (async () => {
     let lastErr = null;
-    for (const m of MODELS) {
+    for (const m of modelOrder()) {
       try {
         showStatus(`loading ${m.id}…`);
         const w = new Wllama({ default: WasmFromCDN.default });
@@ -639,6 +654,32 @@ function stopMusic() {
 }
 
 /* ---------- setup screens ---------- */
+
+function renderModelPick() {
+  const tier = detectTier();
+  const cores = navigator.hardwareConcurrency || "?";
+  const mem = navigator.deviceMemory || "?";
+  const el = $("model-options");
+  if (!el) return;
+  el.innerHTML = MODEL_OPTIONS.map(
+    (o) => `<button class="model-btn ${modelChoice === o.id ? "active" : ""}" data-model="${o.id}">${o.label}</button>`
+  ).join("");
+  document.querySelectorAll(".model-btn").forEach((b) =>
+    b.addEventListener("click", () => setModelChoice(b.dataset.model))
+  );
+  $("device-cap").textContent = `detected: ${cores} cores · ${mem} GB · ${navigator.gpu ? "webgpu" : "no gpu"} → ${tier === "high" ? "high end: Qwen3.5-2B" : "standard: Qwen3.5-0.8B"}`;
+}
+
+function setModelChoice(id) {
+  modelChoice = id;
+  try { localStorage.setItem("il_model", id); } catch {}
+  if (generator) {
+    try { generator.exit?.(); } catch {}
+    generator = null;
+    loadingPromise = null;
+  }
+  renderModelPick();
+}
 
 function renderJobs() {
   $("jobs").innerHTML = JOBS.map(
@@ -1123,6 +1164,7 @@ function finish(state) {
 /* ---------- wiring ---------- */
 
 renderJobs();
+renderModelPick();
 
 $("back").addEventListener("click", () => {
   builderEl.classList.add("hidden");
