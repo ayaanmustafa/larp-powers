@@ -107,11 +107,11 @@ function fallbackContent(input) {
       type,
       quirk: "Only works if you say it with a straight face.",
     },
-    boss: { name: "The Skeptic", taunt: "\"Cool story. Show me.\"" },
+    boss: { name: "Prof. Skeptor", taunt: "\"Cool story. Show me.\"" },
     rounds: [
-      { challenge: "The Skeptic folds his arms. \"So it just works?\"", larp: "Double down", prove: "Run it live", pivot: "Change the claim" },
+      { challenge: "Prof. Skeptor folds his arms. \"So it just works?\"", larp: "Double down", prove: "Run it live", pivot: "Change the claim" },
       { challenge: "A live bug crawls out of your demo. The room goes quiet.", larp: "Blame the environment", prove: "Fix it in the open", pivot: "Make it a feature" },
-      { challenge: "The Skeptic opens your repo. Empty README, one commit: \"initial\".", larp: "Pitch the roadmap", prove: "Ship the one real thing", pivot: "Show the one thing that works" },
+      { challenge: "Prof. Skeptor opens your repo. Empty README, one commit: \"initial\".", larp: "Pitch the roadmap", prove: "Ship the one real thing", pivot: "Show the one thing that works" },
     ],
   };
 }
@@ -273,6 +273,7 @@ function takeAction(act) {
     S.larp += gain;
     S.suspicion = Math.min(3, S.suspicion + 1);
     retrigger($("hero-sprite"), "charge", 550);
+    retrigger($("boss-sprite"), "laugh", 520);
     spawnFloat(`+${gain} LARP`, "", "16%");
     log(`<span class="r">R${r}</span> You LARP hard. <span class="gain">+${gain} LARP</span>. Suspicion rises. The story gets better. The code does not.`);
   } else if (act === "prove") {
